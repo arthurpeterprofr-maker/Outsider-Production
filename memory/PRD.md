@@ -111,6 +111,9 @@ User choices: bilingue FR/EN avec bouton de langue; formulaire = enregistrement 
 - Import de fichiers vidéo dans l'admin (500 Mo max, mp4/webm/mov) : bouton film sur tous les champs video/trailer + liens des films d'artistes (VideoField.jsx). Envoi en morceaux de 5 Mo (init/chunk/complete, backend/video_storage.py), lecture en streaming avec Range (/api/media/video/{id}). Stockage : Google Cloud Storage si GCS_BUCKET (deploy_gcp.sh crée le bucket privé ${PROJECT_ID}-outsiders-videos et donne les droits au compte de service), sinon GridFS (preview). Tests : backend/tests/test_videos.py.
 
 
+## Conseil hébergement (2026-11-16)
+- Domaine outsiders-production.ma acheté chez Genious.ma. Mutualisé Linux (256 Mo RAM, pas de MongoDB ni de process Python permanent) jugé NON adapté. Recommandé : VPS Genious « Moroccan Fall » (2 CPU / 4 Go / 50 Go), Ubuntu, Docker, ou garder Cloud Run/Emergent et seulement pointer le DNS. Procédure écrite donnée, rien déployé.
+
 ## Backlog
 - P0 : renseigner l'email de réception réel (CONTACT_NOTIFY_EMAIL), remplacer contenus/photos par ceux du client.
 - P1 : section projets/filmographie, vrais liens réseaux sociaux, SEO (OG, sitemap).

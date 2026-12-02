@@ -113,6 +113,7 @@ User choices: bilingue FR/EN avec bouton de langue; formulaire = enregistrement 
 
 ## Conseil hébergement (2026-11-16)
 - Domaine outsiders-production.ma acheté chez Genious.ma. Mutualisé Linux (256 Mo RAM, pas de MongoDB ni de process Python permanent) jugé NON adapté. Recommandé : VPS Genious « Moroccan Fall » (2 CPU / 4 Go / 50 Go), Ubuntu, Docker, ou garder Cloud Run/Emergent et seulement pointer le DNS. Procédure écrite donnée, rien déployé.
+- Choix final : hébergement sur le Google Cloud de la cliente. deploy_gcp.sh corrigé avec le vrai domaine outsiders-production.ma (avant : outsidersproduction.ma sans tiret).
 
 ## Backlog
 - P0 : renseigner l'email de réception réel (CONTACT_NOTIFY_EMAIL), remplacer contenus/photos par ceux du client.

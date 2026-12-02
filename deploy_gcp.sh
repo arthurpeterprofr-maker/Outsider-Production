@@ -5,10 +5,10 @@ set -euo pipefail
 # ====== À RENSEIGNER ======
 PROJECT_ID="${PROJECT_ID:-${GOOGLE_CLOUD_PROJECT:-}}"
 REGION="europe-west1"
-SITE_URL="https://www.outsidersproduction.ma"
-ADMIN_EMAIL="admin@outsidersproduction.ma"
-CONTACT_EMAIL="hello@outsidersproduction.ma"
-EMAIL_FROM="Outsiders Production <no-reply@outsidersproduction.ma>"
+SITE_URL="https://www.outsiders-production.ma"
+ADMIN_EMAIL="admin@outsiders-production.ma"
+CONTACT_EMAIL="hello@outsiders-production.ma"
+EMAIL_FROM="Outsiders Production <no-reply@outsiders-production.ma>"
 # ==========================
 
 if [ -z "$PROJECT_ID" ]; then

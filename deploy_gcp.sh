@@ -6,8 +6,8 @@ set -euo pipefail
 PROJECT_ID="${PROJECT_ID:-${GOOGLE_CLOUD_PROJECT:-}}"
 REGION="europe-west1"
 SITE_URL="https://www.outsiders-production.ma"
-ADMIN_EMAIL="admin@outsiders-production.ma"
-CONTACT_EMAIL="hello@outsiders-production.ma"
+ADMIN_EMAIL="outsiderswho@gmail.com"
+CONTACT_EMAIL="outsiderswho@gmail.com"
 EMAIL_FROM="Outsiders Production <no-reply@outsiders-production.ma>"
 # ==========================
 

@@ -383,7 +383,7 @@ export const commercialItems = [
 ];
 
 export const contactInfo = {
-  email: "hello@outsidersproduction.ma",
+  email: "outsiderswho@gmail.com",
   phone: "+212 522 00 00 00",
   instagram: "https://instagram.com/",
   linkedin: "https://linkedin.com/",

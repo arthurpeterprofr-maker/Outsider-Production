@@ -152,10 +152,42 @@ html.lenis, html.lenis body { height: auto; }
   padding: 10px 12px;
   color: #fff;
   font-family: "Plus Jakarta Sans", sans-serif;
-  font-size: 14px;
+  font-size: 15px;
   outline: none;
   transition: border-color 0.3s;
 }
+.op-admin-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #e4e4e7;
+}
+.op-admin-todo {
+  border-radius: 999px;
+  background: rgba(252, 211, 77, 0.15);
+  color: #fcd34d;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.op-admin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 14px;
+  color: #e4e4e7;
+  transition: background-color 0.2s, color 0.2s;
+}
+.op-admin-btn:hover:not(:disabled) { background: #fff; color: #000; }
+.op-admin-btn:disabled { opacity: 0.5; }
 .op-admin-input:focus { border-color: #fff; }
 .op-admin-input[readonly] { color: #71717a; }
 

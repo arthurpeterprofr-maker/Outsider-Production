@@ -11,7 +11,7 @@ export const LABELS_EN = {
   footer: "Footer", marquee: "Scrolling banner", people: "People", quotes: "Quotes", source: "Source",
   detail: "Detail", links: "Links", form: "Form", labels: "Labels", location: "Address", eyebrow: "Eyebrow",
   scroll: "Scroll text", text: "Text", id: "Anchor (do not change)", projectTypes: "Project types", blurb: "Description",
-  artists: "Resident artists", artistFilters: "Filters", slug: "URL id (no spaces)", tags: "Categories (filter keys)",
+  artists: "Resident artists", artistFilters: "Filters", slug: "URL id (no spaces)", tags: "Categories (click to select)",
   logoMark: "Small logo — menu, admin (white PNG on transparent background)", logoFull: "Full logo — opening animation and footer (white PNG on transparent background)",
   laurels: "Laurels (festivals)", laurelTag: "Line under the laurels",
   aiStudio: "AI Studio", voiceRoom: "The Voice Room", aiStudioMedia: "AI Studio — videos", voiceRoomMedia: "Voice Room — videos",

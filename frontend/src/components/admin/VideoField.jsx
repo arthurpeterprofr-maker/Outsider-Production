@@ -42,17 +42,18 @@ export const VideoField = ({ value, onChange, path }) => {
   };
   return (
     <div>
-      <div className="flex items-center gap-4">
-        <input className="op-admin-input flex-1" value={value} onChange={(e) => onChange(e.target.value)} placeholder="https://vimeo.com/… · https://youtu.be/…" data-testid={`cms-${path}`} />
+      <div className="flex flex-wrap items-center gap-3">
         <input ref={ref} type="file" accept="video/mp4,video/webm,video/quicktime" hidden onChange={pick} data-testid={`cms-video-file-${path}`} />
-        <button type="button" onClick={() => ref.current?.click()} disabled={pct !== null} className="op-icon-btn shrink-0" aria-label={a.uploadVideo} title={a.uploadVideo} data-testid={`cms-upload-video-${path}`}>
-          <Film className="h-4 w-4" />
+        <button type="button" onClick={() => ref.current?.click()} disabled={pct !== null} className="op-admin-btn shrink-0" title={a.uploadVideo} data-testid={`cms-upload-video-${path}`}>
+          <Film className="h-4 w-4" />{value ? a.changeVideo : a.chooseVideo}
         </button>
+        <span className="font-body text-sm text-zinc-500">{a.orPasteLink}</span>
+        <input className="op-admin-input min-w-[12rem] flex-1" value={value} onChange={(e) => onChange(e.target.value)} placeholder="https://youtu.be/… · https://vimeo.com/…" data-testid={`cms-${path}`} />
       </div>
       {pct !== null && (
         <div className="mt-3" data-testid={`cms-video-progress-${path}`}>
           <div className="h-1 w-full overflow-hidden bg-white/10"><div className="h-full bg-white transition-[width] duration-300" style={{ width: `${pct}%` }} /></div>
-          <p className="mt-2 font-mono text-[11px] text-zinc-400">{a.uploadingVideo} {pct}%</p>
+          <p className="mt-2 font-body text-sm text-zinc-400">{a.uploadingVideo} {pct}% · {a.keepOpen}</p>
         </div>
       )}
     </div>

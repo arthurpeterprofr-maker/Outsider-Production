@@ -120,3 +120,7 @@ User choices: bilingue FR/EN avec bouton de langue; formulaire = enregistrement 
 - P0 : renseigner l'email de réception réel (CONTACT_NOTIFY_EMAIL), remplacer contenus/photos par ceux du client.
 - P1 : section projets/filmographie, vrais liens réseaux sociaux, SEO (OG, sitemap).
 - P2 : changement de mot de passe admin depuis l'interface, export CSV des messages.
+
+## Décembre 2026 — admin simplifié et guides refaits
+- Admin organisé par page du site (Accueil, Cinéma, Publicités, Artistes, AI Studio, Voice Room, Contact, Logos & menu), textes FR/EN côte à côte (components/admin/BilingualEditor.jsx), champs techniques masqués et remplis automatiquement (lib/adminDraft.js).
+- Guides PDF raccourcis (11 pages) : sources docs/guide/guide.html et guide_en.html (+ guide.css, shots/fr_*.jpg et en_*.jpg), PDF dans frontend/public/. Régénération : ouvrir le HTML dans Chromium et imprimer en A4 sans marges avec arrière-plans.

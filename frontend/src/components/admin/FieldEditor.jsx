@@ -10,7 +10,7 @@ import { useDraft, isPlaceholder } from "../../lib/adminDraft";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
-const LABELS = {
+export const LABELS = {
   title: "Titre", label: "Sur-titre", lines: "Lignes", paragraphs: "Paragraphes", closing: "Phrases de fin",
   bio: "Biographie", role: "Rôle", name: "Nom", items: "Éléments", columns: "Colonnes", quote: "Citation",
   tail: "Phrases finales", note: "Texte", values: "Valeurs", intro: "Introduction", synopsis: "Synopsis",
@@ -36,6 +36,18 @@ const LABELS = {
   presentation: "Vidéo de présentation (sous le texte d'intro)", presentationLabel: "Titre de la vidéo de présentation",
   video: "Vidéo (lien YouTube, Vimeo ou .mp4 — aperçu muet en boucle, plein écran au clic)", photos: "Photos", film: "Film", link: "Lien vidéo (YouTube, Vimeo ou fichier .mp4 — lu sur le site ; Netflix s'ouvre dans un nouvel onglet)", key: "Clé", route: "Page (ne pas modifier)",
 };
+// Wording of the « add » button of each list.
+const ADD_LABELS = {
+  fr: { films: "Ajouter un film", commercials: "Ajouter une publicité", artists: "Ajouter un artiste", people: "Ajouter une personne", laurels: "Ajouter un laurier",
+    works: "Ajouter un projet", capsules: "Ajouter une capsule", partners: "Ajouter un partenaire", photos: "Ajouter une photo", videos: "Ajouter un film",
+    festivals: "Ajouter une sélection", quotes: "Ajouter une citation", items: "Ajouter une ligne", columns: "Ajouter une colonne" },
+  en: { films: "Add a film", commercials: "Add a commercial", artists: "Add an artist", people: "Add a person", laurels: "Add a laurel",
+    works: "Add a project", capsules: "Add a capsule", partners: "Add a partner", photos: "Add a photo", videos: "Add a film",
+    festivals: "Add a selection", quotes: "Add a quote", items: "Add a line", columns: "Add a column" },
+};
+const thumbOf = (v) => (v && typeof v === "object" ? v.poster || v.image || v.img || v.logo || (Array.isArray(v.photos) ? v.photos[0] : "") || "" : "");
+const isBiPair = (v) => v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 2 && typeof v.fr === "string" && typeof v.en === "string";
+
 const IMAGE_KEYS = ["img", "image", "poster", "hero", "about", "manifesto", "logoMark", "logoFull", "logo"];
 const VIDEO_KEYS = ["video", "trailer"];
 // Technical fields filled automatically: hidden from the client.
@@ -44,7 +56,7 @@ const HIDDEN_KEYS = ["id", "route", "slug", "key"];
 const LOCKED_PATHS = [/^(fr|en)\.nav$/];
 const LONG_KEYS = ["bio", "synopsis", "quote", "intro", "note", "blurb", "text", "paragraphs", "success"];
 
-const labelOf = (k, lang = "fr") => (typeof k === "number" ? `${lang === "en" ? "Item" : "Élément"} ${k + 1}` : (lang === "en" ? LABELS_EN[k] : LABELS[k]) || LABELS[k] || k);
+export const labelOf = (k, lang = "fr") => (typeof k === "number" ? `${lang === "en" ? "Item" : "Élément"} ${k + 1}` : (lang === "en" ? LABELS_EN[k] : LABELS[k]) || LABELS[k] || k);
 
 // Name shown for a list item (its title or name), used in headers and in the delete confirmation.
 const itemName = (item, lang) => {
@@ -54,7 +66,7 @@ const itemName = (item, lang) => {
   return Array.isArray(v) ? v.join(" ") : v || "";
 };
 
-const Label = ({ children, value }) => {
+export const Label = ({ children, value }) => {
   const a = useAT();
   return (
     <span className="op-admin-label">
@@ -149,8 +161,27 @@ const ImageField = ({ value, onChange, path }) => {
   );
 };
 
-export const FieldEditor = ({ k, value, onChange, path, depth = 0 }) => {
+// French and English versions of one text, side by side.
+export const BiPair = ({ label, fr, en, onFr, onEn, path, long }) => {
+  const box = (lng, v, set) => (
+    <div className="min-w-0">
+      <span className="mb-1 block font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500">{lng === "fr" ? "Français" : "English"}</span>
+      {long
+        ? <textarea rows={3} className="op-admin-input" value={v ?? ""} onChange={(e) => set(e.target.value)} data-testid={`cms-${path}.${lng}`} />
+        : <input className="op-admin-input" value={v ?? ""} onChange={(e) => set(e.target.value)} data-testid={`cms-${path}.${lng}`} />}
+    </div>
+  );
+  return (
+    <div className="block">
+      {label && <Label value={isPlaceholder(fr) ? fr : en}>{label}</Label>}
+      <div className="mt-2 grid gap-3 md:grid-cols-2">{box("fr", fr, onFr)}{box("en", en, onEn)}</div>
+    </div>
+  );
+};
+
+export const FieldEditor = ({ k, value, onChange, path, depth = 0, defaultOpen = false, label }) => {
   const lang = useAdminLang();
+  const a = useAT();
   const key = typeof k === "number" ? "" : k;
   if (HIDDEN_KEYS.includes(key)) return null;
   if (key === "tags" && Array.isArray(value)) {
@@ -176,7 +207,7 @@ export const FieldEditor = ({ k, value, onChange, path, depth = 0 }) => {
     const long = LONG_KEYS.includes(key) || value.length > 90 || LONG_KEYS.some((l) => path.includes(`${l}.`));
     return (
       <label className="block">
-        <Label value={value}>{labelOf(k, lang)}</Label>
+        <Label value={value}>{label || labelOf(k, lang)}</Label>
         <div className="mt-2">
           {IMAGE_KEYS.includes(key) || /\.photos\.\d+$/.test(path) ? <ImageField value={value} onChange={onChange} path={path} />
             : VIDEO_KEYS.includes(key) || /^artists\.\d+\.videos\.\d+\.link$/.test(path) ? <VideoField value={value} onChange={onChange} path={path} />
@@ -185,6 +216,11 @@ export const FieldEditor = ({ k, value, onChange, path, depth = 0 }) => {
         </div>
       </label>
     );
+  }
+  if (isBiPair(value)) {
+    const long = LONG_KEYS.includes(key) || value.fr.length > 90;
+    return <BiPair label={labelOf(k, lang)} fr={value.fr} en={value.en} long={long} path={path}
+      onFr={(v) => onChange({ ...value, fr: v })} onEn={(v) => onChange({ ...value, en: v })} />;
   }
   if (Array.isArray(value)) return <ArrayEditor k={k} value={value} onChange={onChange} path={path} depth={depth} />;
   if (value && typeof value === "object") {
@@ -197,10 +233,14 @@ export const FieldEditor = ({ k, value, onChange, path, depth = 0 }) => {
     );
     if (depth === 0) return body;
     const name = itemName(value, lang);
+    const thumb = typeof k === "number" ? thumbOf(value) : "";
     return (
-      <details className="group border border-white/10 bg-white/[0.02]" open={depth > 1}>
-        <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-display text-lg text-white">
-          {typeof k === "number" && name ? name : labelOf(k, lang)}<ChevronDown className="h-4 w-4 text-zinc-400 transition-transform group-open:rotate-180" />
+      <details className="group/item border border-white/10 bg-white/[0.02]" open={depth > 1 || defaultOpen}>
+        <summary className="flex cursor-pointer list-none items-center gap-4 px-4 py-3 font-display text-lg text-white">
+          {thumb && <img src={asset(thumb)} alt="" className="h-12 w-12 shrink-0 bg-zinc-900 object-cover" />}
+          <span className="flex-1">{typeof k === "number" ? name || <span className="text-zinc-500">{a.untitled}</span> : labelOf(k, lang)}</span>
+          {isPlaceholder(name) && <span className="op-admin-todo font-body">{a.toFill}</span>}
+          <ChevronDown className="h-4 w-4 text-zinc-400 transition-transform group-open/item:rotate-180" />
         </summary>
         <div className="border-t border-white/10 p-4">{body}</div>
       </details>
@@ -225,6 +265,9 @@ const ArrayEditor = ({ k, value, onChange, path, depth }) => {
   const lang = useAdminLang();
   const a = useAT();
   const locked = LOCKED_PATHS.some((re) => re.test(path));
+  const [fresh, setFresh] = useState(null);
+  const addLabel = ADD_LABELS[lang]?.[k] || a.add;
+  const addItem = () => { setFresh(value.length); onChange([...value, template]); };
   const canReorder = !locked && value.length > 1;
   const remove = (i) => {
     const name = itemName(value[i], lang);
@@ -234,10 +277,10 @@ const ArrayEditor = ({ k, value, onChange, path, depth }) => {
   return (
     <div className={depth > 0 ? "border border-white/10 p-4" : ""}>
       <div className="mb-4 flex items-center justify-between">
-        <span className="font-display text-lg text-white">{labelOf(k, lang)}</span>
+        {depth > 0 ? <span className="font-display text-lg text-white">{labelOf(k, lang)}</span> : <span />}
         {!locked && (
-          <button type="button" onClick={() => onChange([...value, template])} className="op-admin-btn" data-testid={`cms-add-${path}`}>
-            <Plus className="h-3.5 w-3.5" />{a.add}
+          <button type="button" onClick={addItem} className="op-admin-btn" data-testid={`cms-add-${path}`}>
+            <Plus className="h-3.5 w-3.5" />{addLabel}
           </button>
         )}
       </div>
@@ -261,7 +304,7 @@ const ArrayEditor = ({ k, value, onChange, path, depth }) => {
               </div>
             )}
             <div className="flex-1">
-              <FieldEditor k={i} value={item} path={`${path}.${i}`} depth={depth + 1} onChange={(nv) => set(i, nv)} />
+              <FieldEditor k={i} value={item} path={`${path}.${i}`} depth={depth + 1} defaultOpen={fresh === i} onChange={(nv) => set(i, nv)} />
             </div>
             {!locked && (
               <button type="button" onClick={() => remove(i)} className="mt-6 text-zinc-500 hover:text-red-400" aria-label={a.remove} title={a.remove} data-testid={`cms-remove-${path}.${i}`}>

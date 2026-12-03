@@ -77,6 +77,8 @@ const withNewPages = (site) => {
       return { ...rest, showFilms: ar.showFilms !== false, videos, showPhotos: ar.showPhotos !== false, photos: Array.isArray(ar.photos) ? ar.photos : [] };
     });
   }
+  // Old contact address on the domain without hyphen (outsidersproduction.ma), which has no mailbox: use the default one.
+  if (site.contact && /@outsidersproduction\.ma$/i.test(String(site.contact.email || "").trim())) site.contact = { ...site.contact, email: defaultContent.contact.email };
   // Home order: keep saved order of known sections, append sections added since.
   const known = defaultContent.homeSections.map((s) => s.id);
   const saved = (Array.isArray(site.homeSections) ? site.homeSections : []).filter((s, i, a) => known.includes(s?.id) && a.findIndex((x) => x?.id === s.id) === i);

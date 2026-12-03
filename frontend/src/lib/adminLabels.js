@@ -5,6 +5,8 @@ export const LABELS_EN = {
   tail: "Closing sentences", note: "Text", values: "Values", intro: "Introduction", synopsis: "Synopsis",
   festivals: "Festivals", year: "Year", director: "Director", poster: "Poster", netflix: "Netflix link",
   type: "Type", fr: "French", en: "English", ar: "Arabic", img: "Photo", image: "Image", email: "Email", phone: "Phone",
+  whatsapp: "WhatsApp number (with country code, e.g. +212 6 12 34 56 78; leave empty to hide the WhatsApp button)",
+  whatsappButton: "WhatsApp button text", whatsappMessage: "Pre-filled WhatsApp message",
   instagram: "Instagram link", linkedin: "LinkedIn link", client: "Client", nav: "Menu", hero: "Home",
   about: "About", founders: "Founders", films: "Cinema", commercials: "Commercials", press: "Selections & press",
   manifesto: "Manifesto (Wild & Free)", vision: "Vision", expertise: "What we do", contact: "Contact",

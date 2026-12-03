@@ -46,7 +46,7 @@ const STR = {
     blockHints: {
       order: "Changez l'ordre des sections de l'accueil ou masquez-en une.", founders: "Textes en français, anglais et arabe, puis noms et photos.", press: "Textes et citations, puis les lauriers des festivals.",
       films: "Cliquez sur un film pour le modifier.", commercials: "Cliquez sur une publicité pour la modifier.", artists: "Cliquez sur un artiste pour le modifier.",
-      artistFilters: "Les catégories proposées sur la page Artistes.", contact: "Email, téléphone et réseaux affichés sur le site.", nav: "Les noms des rubriques du menu (l'ordre est fixe).",
+      artistFilters: "Les catégories proposées sur la page Artistes.", contact: "Email, téléphone, WhatsApp et réseaux affichés sur le site.", nav: "Les noms des rubriques du menu (l'ordre est fixe).",
     },
     mediaNames: { hero: "Image d'ouverture", about: "Photo de la section À propos", manifesto: "Image de la section ADN", logoMark: "Petit logo (menu)", logoFull: "Grand logo (ouverture et pied de page)" },
     viewPage: "Voir cette page", minorTexts: "Petits textes de l'interface (boutons, tris, messages)", untitled: "Sans titre",
@@ -94,7 +94,7 @@ const STR = {
     blockHints: {
       order: "Change the order of the home sections or hide one.", founders: "French, English and Arabic texts, then names and photos.", press: "Texts and quotes, then the festival laurels.",
       films: "Click a film to edit it.", commercials: "Click a commercial to edit it.", artists: "Click an artist to edit them.",
-      artistFilters: "The categories offered on the Artists page.", contact: "Email, phone and social links shown on the site.", nav: "The names of the menu entries (the order is fixed).",
+      artistFilters: "The categories offered on the Artists page.", contact: "Email, phone, WhatsApp and social links shown on the site.", nav: "The names of the menu entries (the order is fixed).",
     },
     mediaNames: { hero: "Opening image", about: "About section photo", manifesto: "DNA section image", logoMark: "Small logo (menu)", logoFull: "Large logo (opening and footer)" },
     viewPage: "View this page", minorTexts: "Small interface texts (buttons, sorting, messages)", untitled: "Untitled",

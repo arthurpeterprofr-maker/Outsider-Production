@@ -15,14 +15,14 @@ export const Vision = () => {
           whileInView="show"
           viewport={{ once: true, amount: 0.15 }}
           transition={{ staggerChildren: 0.035 }}
-          className="mt-10 font-display text-3xl leading-[1.15] text-white sm:text-5xl lg:text-6xl"
+          className="mt-10 font-display text-3xl leading-[1.15] text-white sm:text-4xl lg:text-5xl"
           data-testid="vision-quote"
         >
           {words.map((w, i) => (
             <motion.span
               key={`${w}-${i}`}
               className="inline-block pr-[0.25em]"
-              variants={{ hidden: { opacity: 0.15, filter: "blur(6px)" }, show: { opacity: 1, filter: "blur(0px)", transition: { duration: 0.8, ease: EASE } } }}
+              variants={{ hidden: { opacity: 0.2 }, show: { opacity: 1, transition: { duration: 0.8, ease: EASE } } }}
             >
               {w}
             </motion.span>

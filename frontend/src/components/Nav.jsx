@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { ChevronDown, Menu, X } from "lucide-react";
 import { useLang } from "../lib/i18n";
 import { useGoTo } from "../lib/nav";
 import { useLocation } from "react-router-dom";
@@ -21,6 +21,42 @@ const LangToggle = ({ testId }) => {
           {l}
         </button>
       ))}
+    </div>
+  );
+};
+
+// Entrées affichées directement dans la barre (comme sur la maquette) ; les autres passent dans « Plus ».
+export const PRIMARY = ["home", "about", "films", "commercials", "contact"];
+
+const MoreMenu = ({ items, onGo }) => {
+  const { lang } = useLang();
+  const [open, setOpen] = useState(false);
+  if (!items.length) return null;
+  return (
+    <div className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button onClick={() => setOpen((v) => !v)} className="op-navlink flex items-center gap-1" aria-expanded={open} data-testid="nav-more">
+        {lang === "en" ? "More" : "Plus"}
+        <ChevronDown className={`h-3 w-3 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.25 }}
+            className="absolute right-0 top-full pt-4"
+          >
+            <div className="flex min-w-[220px] flex-col gap-4 border border-white/15 bg-black/90 p-6 backdrop-blur-xl">
+              {items.map((it) => (
+                <button key={it.id} onClick={() => { setOpen(false); onGo(it.id); }} data-testid={`nav-link-${it.id}`} className="op-navlink self-start text-left">
+                  {it.label}
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
@@ -56,8 +92,14 @@ export const Nav = () => {
       >
         <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 sm:px-10">
           <Logo onClick={() => go("home")} />
-          <nav className="hidden items-center gap-5 xl:flex 2xl:gap-9">
-            {t.nav.map((n) => (
+          <nav className="hidden items-center gap-8 lg:flex xl:gap-10">
+            {t.nav.filter((n) => PRIMARY.includes(n.id) && n.id !== "contact").map((n) => (
+              <button key={n.id} onClick={() => go(n.id)} data-testid={`nav-link-${n.id}`} className="op-navlink">
+                {n.label}
+              </button>
+            ))}
+            <MoreMenu items={t.nav.filter((n) => !PRIMARY.includes(n.id))} onGo={go} />
+            {t.nav.filter((n) => n.id === "contact").map((n) => (
               <button key={n.id} onClick={() => go(n.id)} data-testid={`nav-link-${n.id}`} className="op-navlink">
                 {n.label}
               </button>
@@ -65,7 +107,7 @@ export const Nav = () => {
           </nav>
           <div className="flex items-center gap-3">
             <LangToggle testId="lang-toggle" />
-            <button className="text-white xl:hidden" onClick={() => setOpen(true)} data-testid="mobile-menu-open" aria-label="Menu">
+            <button className="text-white lg:hidden" onClick={() => setOpen(true)} data-testid="mobile-menu-open" aria-label="Menu">
               <Menu className="h-6 w-6" />
             </button>
           </div>
@@ -75,7 +117,7 @@ export const Nav = () => {
       <AnimatePresence>
         {open && (
           <motion.div
-            className="fixed inset-0 z-[60] flex flex-col bg-[#050505] px-6 py-6 xl:hidden"
+            className="fixed inset-0 z-[60] flex flex-col bg-[#050505] px-6 py-6 lg:hidden"
             initial={{ clipPath: "inset(0 0 100% 0)" }}
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }}

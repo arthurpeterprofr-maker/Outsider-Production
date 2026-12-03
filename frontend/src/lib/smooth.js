@@ -3,6 +3,7 @@ import Lenis from "lenis";
 import { getIntroDelay } from "./intro";
 
 let lenisInstance = null;
+const USE_LENIS = false;
 
 export const scrollToId = (id) => {
   const el = document.getElementById(id);
@@ -23,14 +24,15 @@ export const lockScroll = (locked) => {
 
 export const SmoothScroll = ({ intro = false }) => {
   useEffect(() => {
-    const lenis = new Lenis({ duration: 1.25, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+    // Défilement natif du navigateur : plus léger sur mobile que le défilement « lissé ».
+    const lenis = USE_LENIS ? new Lenis({ duration: 1.25, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) }) : null;
     lenisInstance = lenis;
     let raf;
     const loop = (time) => {
       lenis.raf(time);
       raf = requestAnimationFrame(loop);
     };
-    raf = requestAnimationFrame(loop);
+    if (lenis) raf = requestAnimationFrame(loop);
     let unlock;
     const introDelay = intro ? getIntroDelay() : 0;
     if (introDelay) {
@@ -40,7 +42,7 @@ export const SmoothScroll = ({ intro = false }) => {
     return () => {
       clearTimeout(unlock);
       cancelAnimationFrame(raf);
-      lenis.destroy();
+      lenis?.destroy();
       lenisInstance = null;
     };
   }, [intro]);

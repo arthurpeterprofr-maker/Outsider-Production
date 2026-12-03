@@ -7,7 +7,7 @@ export const Expertise = () => {
     <section id="expertise" className="relative border-t border-white/10 bg-[#050505] py-24 sm:py-36" data-testid="expertise-section">
       <div className="mx-auto max-w-[1500px] px-5 sm:px-10">
         <Reveal><Label>{t.expertise.label}</Label></Reveal>
-        <MaskLines key={lang} lines={[t.expertise.title]} className="mt-6 font-display text-6xl text-white sm:text-7xl lg:text-8xl" />
+        <MaskLines key={lang} lines={[t.expertise.title]} className="mt-6 font-display text-5xl text-white sm:text-6xl lg:text-7xl" />
         <div className="mt-16 grid grid-cols-1 border-t border-white/15 md:grid-cols-3">
           {t.expertise.columns.map((c, i) => (
             <Reveal

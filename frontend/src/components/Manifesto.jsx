@@ -7,17 +7,16 @@ export const Manifesto = () => {
   const { t, lang, site } = useLang();
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const scale = useTransform(scrollYProgress, [0, 1], [1.25, 1]);
-  const rotate = useTransform(scrollYProgress, [0, 1], [-4, 4]);
+  const scale = useTransform(scrollYProgress, [0, 1], [1.1, 1]);
 
   return (
     <section id="dna" ref={ref} className="relative overflow-hidden bg-black py-24 sm:py-40" data-testid="manifesto-section">
-      <motion.img style={{ scale, rotate }} src={asset(site.media?.manifesto)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+      <motion.img style={{ scale }} src={asset(site.media?.manifesto)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
       <div className="absolute inset-0 bg-gradient-to-b from-[#050505] via-black/40 to-[#050505]" />
       <div className="op-grain" />
       <div className="relative mx-auto max-w-[1500px] px-5 sm:px-10">
         <Reveal><Label>{t.manifesto.label}</Label></Reveal>
-        <MaskLines key={lang} lines={[t.manifesto.title]} className="mt-6 font-display text-[22vw] italic leading-[0.9] text-white sm:text-[16vw] lg:text-[13rem]" />
+        <MaskLines key={lang} lines={[t.manifesto.title]} className="mt-6 font-display text-[18vw] leading-[0.95] text-white sm:text-[12vw] lg:text-[8.5rem]" />
 
         <div className="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-12">
           <div className="space-y-2 lg:col-span-7">

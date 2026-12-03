@@ -19,7 +19,7 @@ const FounderCard = ({ p, i }) => (
       <span className="absolute left-5 top-5 font-mono text-xs text-white/80">0{i + 1}</span>
     </motion.div>
     <Reveal delay={0.2 + i * 0.1} className="mt-8">
-      <h3 className="font-display text-4xl text-white sm:text-5xl" data-testid={`founder-name-${i}`}>{p.name}</h3>
+      <h3 className="font-display text-3xl text-white sm:text-4xl" data-testid={`founder-name-${i}`}>{p.name}</h3>
       <p className="op-label mt-3 !text-zinc-300">{p.role}</p>
       <p className="mt-5 max-w-md font-body text-sm leading-relaxed text-zinc-400 sm:text-base">{p.bio}</p>
     </Reveal>
@@ -34,7 +34,7 @@ export const Founders = () => {
       <div className="mx-auto max-w-[1500px] px-5 sm:px-10">
         <div>
           <Reveal><Label>{t.founders.label}</Label></Reveal>
-          <MaskLines key={lang} lines={[t.founders.title]} className="mt-6 font-display text-6xl text-white sm:text-7xl lg:text-8xl" />
+          <MaskLines key={lang} lines={[t.founders.title]} className="mt-6 font-display text-5xl text-white sm:text-6xl lg:text-7xl" />
         </div>
         <div className="mt-16 grid grid-cols-1 gap-16 md:grid-cols-2 md:gap-10 lg:gap-24">
           {people.map((p, i) => <FounderCard key={`${p.name}-${i}`} p={p} i={i} />)}

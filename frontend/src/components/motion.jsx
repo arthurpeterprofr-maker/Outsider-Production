@@ -38,7 +38,6 @@ export const MaskLines = ({ lines, className = "", lineClassName = "", as = "h2"
 
 export const Label = ({ children, className = "" }) => (
   <p className={`op-label flex items-center gap-3 ${className}`}>
-    <span className="inline-block h-px w-8 bg-current opacity-60" />
     {children}
   </p>
 );

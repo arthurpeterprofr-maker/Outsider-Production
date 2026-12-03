@@ -153,6 +153,8 @@ export const content = {
         success: "Merci. Votre message a bien été envoyé — nous revenons vers vous très vite.", error: "Une erreur est survenue. Merci de réessayer." },
       projectTypes: ["Long métrage", "Court métrage", "Documentaire", "Publicité / Marque", "Autre"],
       labels: { email: "Email", phone: "Téléphone", location: "Adresse", social: "Réseaux" },
+      whatsappButton: "Écrire sur WhatsApp",
+      whatsappMessage: "Bonjour Outsiders Production, je vous contacte depuis votre site.",
       location: "Casablanca, Maroc",
     },
     footer: {
@@ -321,6 +323,8 @@ export const content = {
         success: "Thank you. Your message has been sent — we'll get back to you shortly.", error: "Something went wrong. Please try again." },
       projectTypes: ["Feature film", "Short film", "Documentary", "Commercial / Brand", "Other"],
       labels: { email: "Email", phone: "Phone", location: "Location", social: "Social" },
+      whatsappButton: "Message us on WhatsApp",
+      whatsappMessage: "Hello Outsiders Production, I am contacting you from your website.",
       location: "Casablanca, Morocco",
     },
     footer: {
@@ -396,6 +400,8 @@ export const commercialItems = [
 export const contactInfo = {
   email: "outsiderswho@gmail.com",
   phone: "+212 522 00 00 00",
+  // Numéro WhatsApp (avec indicatif). Vide = bouton WhatsApp masqué.
+  whatsapp: "",
   instagram: "https://instagram.com/",
   linkedin: "https://linkedin.com/",
 };

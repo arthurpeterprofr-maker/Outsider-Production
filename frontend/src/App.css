@@ -234,3 +234,17 @@ html.theme-light .bg-\[\#050505\] .op-underline { background-image: linear-gradi
 html.theme-light .bg-\[\#050505\] .op-underline:hover { background-size: 100% 2px; }
 html.theme-light:not(.is-home) [data-testid="site-nav"] { background-color: rgba(11, 11, 11, 0.92); }
 html.theme-light footer [data-testid="footer-logo"] { filter: invert(1); }
+
+/* Bouton WhatsApp flottant (masqué si aucun numéro n'est renseigné dans l'admin) */
+.op-wa-float {
+  position: fixed; right: 20px; bottom: 20px; z-index: 40;
+  display: inline-flex; height: 52px; width: 52px; align-items: center; justify-content: center;
+  border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(5, 5, 5, 0.85); color: #fff; backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  transition: background-color .3s, border-color .3s, transform .3s;
+}
+.op-wa-float:hover { background: #25d366; border-color: #25d366; transform: translateY(-2px); }
+html.theme-light .op-wa-float { background: var(--ink); border-color: var(--ink); color: var(--paper); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); }
+html.theme-light .op-wa-float:hover { background: #25d366; border-color: #25d366; color: #fff; }
+@media (min-width: 640px) { .op-wa-float { right: 28px; bottom: 28px; } }

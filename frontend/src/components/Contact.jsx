@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { ArrowUpRight, Instagram, Linkedin, Mail } from "lucide-react";
 import { useLang } from "../lib/i18n";
 import { MaskLines, Reveal, Label } from "./motion";
+import { WhatsAppIcon, waLink } from "./WhatsApp";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const empty = { name: "", email: "", company: "", project_type: "", message: "" };
@@ -77,6 +78,7 @@ export const Contact = () => {
   const { t, lang, site } = useLang();
   const contactInfo = site.contact;
   const l = t.contact.labels;
+  const wa = waLink(contactInfo.whatsapp, t.contact.whatsappMessage);
   return (
     <section id="contact" className="relative bg-[#050505] pt-24 sm:pt-40" data-testid="contact-section">
       <div className="mx-auto max-w-[1500px] px-5 sm:px-10">
@@ -93,6 +95,14 @@ export const Contact = () => {
             <InfoBlock label={l.phone}>
               <a href={`tel:${contactInfo.phone.replace(/\s/g, "")}`} className="op-underline" data-testid="contact-phone-link">{contactInfo.phone}</a>
             </InfoBlock>
+            {wa && (
+              <InfoBlock label="WhatsApp">
+                <a href={wa} target="_blank" rel="noreferrer" className="op-btn !py-3" data-testid="contact-whatsapp-link">
+                  <WhatsAppIcon className="h-4 w-4" />
+                  <span>{t.contact.whatsappButton}</span>
+                </a>
+              </InfoBlock>
+            )}
             <InfoBlock label={l.location}><span data-testid="contact-location">{t.contact.location}</span></InfoBlock>
             <InfoBlock label={l.social}>
               <div className="flex gap-3">

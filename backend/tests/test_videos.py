@@ -8,7 +8,9 @@ FIXTURE = os.path.join(os.path.dirname(__file__), "fixtures", "sample.mp4")
 
 def login():
     s = requests.Session()
-    r = s.post(f"{API}/api/auth/login", json={"email": "admin@outsidersproduction.ma", "password": "Outsiders2026!"})
+    email = os.environ.get("TEST_ADMIN_EMAIL", "admin@outsiders-production.ma")
+    password = os.environ.get("TEST_ADMIN_PASSWORD", "Outsiders2026!")
+    r = s.post(f"{API}/api/auth/login", json={"email": email, "password": password})
     assert r.status_code == 200
     return s
 

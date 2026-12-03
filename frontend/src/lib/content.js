@@ -399,9 +399,9 @@ export const commercialItems = [
 
 export const contactInfo = {
   email: "outsiderswho@gmail.com",
-  phone: "+212 522 00 00 00",
-  // Numéro WhatsApp (avec indicatif). Vide = bouton WhatsApp masqué.
-  whatsapp: "",
+  phone: "+212 6 63 35 90 70",
+  // Numéro WhatsApp (avec indicatif), modifiable dans l'admin. Vide = bouton WhatsApp masqué.
+  whatsapp: "+212 6 63 35 90 70",
   instagram: "https://instagram.com/",
   linkedin: "https://linkedin.com/",
 };

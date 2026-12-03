@@ -18,7 +18,7 @@ const AdCard = ({ c, n, onOpen, className = "" }) => (
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
       <span className="absolute right-4 top-4 hidden h-11 w-11 items-center justify-center rounded-full bg-white text-black transition-transform duration-500 lg:flex lg:scale-0 lg:group-hover:scale-100"><Play className="ml-0.5 h-4 w-4 fill-current" /></span>
     </div>
-    <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">{c.client} — {c.year}</p>
+    <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">{c.client}{c.year ? ` — ${c.year}` : ""}</p>
     <h3 className="mt-2 font-display text-2xl leading-tight text-white transition-transform duration-500 group-hover:translate-x-1 sm:text-3xl">{c.title}</h3>
   </motion.button>
 );
@@ -44,7 +44,7 @@ const AdModal = ({ c, onClose, t }) => {
         </button>
         <div className="mt-10 flex flex-col justify-between gap-8 md:flex-row md:items-end">
           <div>
-            <p className="op-label">{c.client} — {c.year}</p>
+            <p className="op-label">{c.client}{c.year ? ` — ${c.year}` : ""}</p>
             <h3 className="mt-4 font-display text-4xl leading-[1] text-white sm:text-6xl" data-testid="commercial-modal-title">{c.title}</h3>
           </div>
           {!media && <NetflixLink href={c.netflix} label={t.watch} soon={t.soon} testId="commercial-link" />}

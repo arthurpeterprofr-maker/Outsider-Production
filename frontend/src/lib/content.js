@@ -375,11 +375,22 @@ export const laurels = [
   { name: "Red Sea", detail: "Film Festival" },
 ];
 
+// Real campaigns sent by the client (Dec. 2026). Titles and years are guesses to confirm with her; years left empty on purpose.
 export const commercialItems = [
-  { title: "[Campagne 01]", client: "[Marque]", year: "2026", image: "/images/ad1.jpg", netflix: "" },
-  { title: "[Campagne 02]", client: "[Marque]", year: "2025", image: "/images/ad2.jpg", netflix: "" },
-  { title: "[Campagne 03]", client: "[Marque]", year: "2025", image: "/images/ad3.jpg", netflix: "" },
-  { title: "[Campagne 04]", client: "[Marque]", year: "2024", image: "/images/ad4.jpg", netflix: "" },
+  { title: "Catégorie Confort", client: "inDrive", year: "", image: "/images/pubs/indrive-confort.jpg", netflix: "/videos/indrive-confort.mp4" },
+  { title: "Le plateau", client: "inDrive", year: "", image: "/images/pubs/indrive-plateau.jpg", netflix: "/videos/indrive-plateau.mp4" },
+  { title: "Le chauffeur", client: "inDrive", year: "", image: "/images/pubs/indrive-chauffeur.jpg", netflix: "/videos/indrive-chauffeur.mp4" },
+  { title: "Sir B3id — Le scooter", client: "inwi", year: "", image: "/images/pubs/inwi-scooter.jpg", netflix: "/videos/inwi-scooter.mp4" },
+  { title: "Les réseaux sociaux", client: "inwi", year: "", image: "/images/pubs/inwi-reseaux.jpg", netflix: "/videos/inwi-reseaux.mp4" },
+  { title: "Le pique-nique", client: "inwi", year: "", image: "/images/pubs/inwi-pique-nique.jpg", netflix: "/videos/inwi-pique-nique.mp4" },
+  { title: "Le tricot", client: "inwi", year: "", image: "/images/pubs/inwi-tricot.jpg", netflix: "/videos/inwi-tricot.mp4" },
+  { title: "Le train", client: "inwi", year: "", image: "/images/pubs/inwi-train.jpg", netflix: "/videos/inwi-train.mp4" },
+  { title: "La fête", client: "inwi", year: "", image: "/images/pubs/inwi-fete.jpg", netflix: "/videos/inwi-fete.mp4" },
+  { title: "ADSL Xtra", client: "inwi", year: "", image: "/images/pubs/inwi-adsl-xtra.jpg", netflix: "/videos/inwi-adsl-xtra.mp4" },
+  { title: "Assurance", client: "RMA", year: "", image: "/images/pubs/rma-assurance.jpg", netflix: "/videos/rma-assurance.mp4" },
+  { title: "Koulchi Rabe7 M3a", client: "Mirinda", year: "", image: "/images/pubs/mirinda-surf.jpg", netflix: "/videos/mirinda-surf.mp4" },
+  { title: "La lessive", client: "Mutandis", year: "", image: "/images/pubs/lessive-enfant.jpg", netflix: "/videos/lessive-enfant.mp4" },
+  { title: "Louis Vuitton au Maroc", client: "Louis Vuitton", year: "", image: "/images/pubs/louis-vuitton.jpg", netflix: "" },
 ];
 
 export const contactInfo = {
@@ -432,7 +443,7 @@ export const defaultContent = {
   homeSections: ["about", "founders", "films", "commercials", "dna", "vision", "expertise", "discover", "press", "contact"].map((id) => ({ id, show: true })),
   aiStudioMedia: {
     cover: { image: "/images/ai1.jpg", video: "" },
-    presentation: { image: "/images/ai3.jpg", video: "" },
+    presentation: { image: "/images/pubs/ai-studio.jpg", video: "/videos/ai-studio.mp4" },
     works: [
       { title: { fr: "[Projet IA 01]", en: "[AI project 01]" }, category: { fr: "Campagne publicitaire IA", en: "AI Advertising Campaign" }, image: "/images/ai2.jpg", video: "" },
       { title: { fr: "[Projet IA 02]", en: "[AI project 02]" }, category: { fr: "Court métrage IA", en: "AI Short Film" }, image: "/images/ai3.jpg", video: "" },

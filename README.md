@@ -52,6 +52,5 @@ s'ils ne s'installent pas, on peut les retirer localement (sans les committer), 
 - Le domaine s'écrit **avec un tiret** : `outsiders-production.ma`.
 - Pas de boîte mail sur le domaine pour l'instant : tout arrive sur `outsiderswho@gmail.com`.
   L'expéditeur des emails est `no-reply@outsiders-production.ma`, à valider dans Resend.
-- Le bouton WhatsApp (page Contact et bouton rond en bas à droite) n'apparaît que si un numéro est saisi
-  dans l'admin, page **Contact**.
+- Le bouton WhatsApp (page Contact et bouton rond en bas à droite) utilise le numéro de la page Contact de l'admin (+212 6 63 35 90 70 par défaut) ; il disparaît si le champ est vidé.
 - Après un changement de `og-image.jpg`, WhatsApp et LinkedIn peuvent garder l'ancien aperçu en cache quelques jours.

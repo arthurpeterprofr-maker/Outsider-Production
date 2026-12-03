@@ -167,3 +167,38 @@ html.lenis, html.lenis body { height: auto; }
 @media (prefers-reduced-motion: reduce) {
   .op-marquee, .op-grain, .op-scroll-dot { animation: none; }
 }
+
+/* ===== V2 « clair » =====
+   Activée par la classe .theme-light sur <html> (voir lib/theme.js).
+   Le hero et « Wild & Free » (data-dark) restent sombres, comme les textes posés sur une image (.absolute). */
+html.theme-light {
+  --paper: #f4f2ed;
+  --ink: #0b0b0b;
+  --ink-2: #3a3a3f;
+  --ink-3: #6b6b72;
+  --line: rgba(11, 11, 11, 0.14);
+  --accent: #fcce00;
+}
+html.theme-light body { background: var(--paper); }
+html.theme-light ::selection { background: var(--accent); color: #000; }
+html.theme-light .bg-\[\#050505\]:not([data-dark] *) { background-color: var(--paper); }
+html.theme-light .bg-\[\#050505\] :is(.text-white, h1, h2, h3, blockquote):not([data-dark] *):not(.absolute):not(.absolute *) { color: var(--ink) !important; }
+html.theme-light .bg-\[\#050505\] :is(.text-zinc-200, .text-zinc-300, [class~="!text-zinc-300"]):not([data-dark] *):not(.absolute):not(.absolute *) { color: var(--ink-2) !important; }
+html.theme-light .bg-\[\#050505\] :is(.text-zinc-400, .text-zinc-500, [class~="!text-zinc-400"], .op-label):not([data-dark] *):not(.absolute):not(.absolute *) { color: var(--ink-3) !important; }
+html.theme-light .bg-\[\#050505\] [class*="border-white"]:not([data-dark] *):not(.absolute):not(.absolute *) { border-color: var(--line); }
+html.theme-light .bg-\[\#050505\] [class*="bg-white/"]:not([data-dark] *):not(.absolute):not(.absolute *) { background-color: var(--line); }
+html.theme-light .bg-\[\#050505\] .op-field :is(input, textarea, select) { color: var(--ink); border-bottom-color: var(--line); }
+html.theme-light .bg-\[\#050505\] .op-field :is(input, textarea, select):focus { border-bottom-color: var(--ink); }
+html.theme-light .bg-\[\#050505\] .op-field select option { background: #fff; color: var(--ink); }
+html.theme-light .bg-\[\#050505\] .op-btn:not([data-dark] *) { color: var(--ink); border-color: var(--ink); }
+html.theme-light .op-btn::before { background: var(--accent); }
+html.theme-light .op-btn:hover:not(:disabled) { color: #000; border-color: var(--accent); }
+html.theme-light .bg-\[\#050505\] .op-icon-btn:not([data-dark] *) { color: var(--ink); border-color: var(--line); }
+html.theme-light .bg-\[\#050505\] .op-icon-btn:hover { background: var(--ink); color: var(--paper); }
+html.theme-light .op-navlink::after { background: var(--accent); }
+html.theme-light .op-dot { color: var(--accent); }
+html.theme-light .op-map { filter: grayscale(1) contrast(1.05); }
+html.theme-light .bg-\[\#050505\] .op-underline { background-image: linear-gradient(var(--accent), var(--accent)); background-size: 0% 2px; }
+html.theme-light .bg-\[\#050505\] .op-underline:hover { background-size: 100% 2px; }
+html.theme-light:not(.is-home) [data-testid="site-nav"] { background-color: rgba(11, 11, 11, 0.92); }
+html.theme-light footer [data-testid="footer-logo"] { filter: invert(1); }

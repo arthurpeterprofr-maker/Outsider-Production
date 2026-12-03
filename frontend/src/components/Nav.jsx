@@ -88,6 +88,7 @@ export const Nav = () => {
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 1, delay: delay + 0.9, ease: [0.22, 1, 0.36, 1] }}
         className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,padding] duration-500 ${scrolled ? "border-b border-white/10 bg-black/60 py-3 backdrop-blur-xl" : "border-b border-transparent py-5"}`}
+        data-dark
         data-testid="site-nav"
       >
         <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 sm:px-10">
@@ -122,6 +123,7 @@ export const Nav = () => {
             animate={{ clipPath: "inset(0 0 0% 0)" }}
             exit={{ clipPath: "inset(0 0 100% 0)" }}
             transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
+            data-dark
             data-testid="mobile-menu"
           >
             <div className="flex items-center justify-between">

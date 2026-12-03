@@ -13,10 +13,11 @@ export const Hero = () => {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const imgY = useTransform(scrollYProgress, [0, 1], ["0%", "25%"]);
   const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
-  const title = Array.isArray(t.hero.title) ? t.hero.title.join(" ") : t.hero.title;
+  const raw = Array.isArray(t.hero.title) ? t.hero.title.join(" ") : t.hero.title;
+  const title = /\.$/.test(raw) ? <>{raw.slice(0, -1)}<span className="op-dot">.</span></> : raw;
 
   return (
-    <section id="home" ref={ref} className="relative h-[100svh] min-h-[620px] overflow-hidden bg-black" data-testid="hero-section">
+    <section id="home" ref={ref} className="relative h-[100svh] min-h-[620px] overflow-hidden bg-black" data-dark data-testid="hero-section">
       <motion.div style={{ y: imgY }} className="absolute inset-0">
         <motion.img
           src={asset(site.media?.hero)}

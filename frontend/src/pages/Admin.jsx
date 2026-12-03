@@ -9,6 +9,7 @@ import { Accounts } from "../components/admin/Accounts";
 import { PasswordForm } from "../components/admin/PasswordForm";
 import { ForgotForm } from "./ResetPassword";
 import { useAT, useAdminLang, AdminLangToggle } from "../lib/adminI18n";
+import { unsaved } from "../lib/adminDraft";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 const http = axios.create({ baseURL: API, withCredentials: true });
@@ -118,7 +119,11 @@ export default function Admin() {
     setMessages((list) => list.filter((x) => x.id !== m.id));
     toast.success(a.msgDeleted);
   };
+  // Leaving the content editor drops its draft: ask first when something is not saved.
+  const leaveOk = () => !unsaved.current || window.confirm(a.confirmLeave);
+  const go = (k) => { if (k !== view && leaveOk()) setView(k); };
   const logout = async () => {
+    if (!leaveOk()) return;
     await http.post("/auth/logout");
     setUser(false);
     setView(null);
@@ -133,7 +138,7 @@ export default function Admin() {
   return (
     <main className="min-h-screen bg-[#050505] px-5 py-8 text-white sm:px-10" data-testid="admin-page">
       <header className="mx-auto flex max-w-5xl items-center justify-between">
-        <Link to="/" className="flex items-center gap-3 text-zinc-300 hover:text-white" data-testid="admin-back-link">
+        <Link to="/" onClick={(e) => { if (!leaveOk()) e.preventDefault(); }} className="flex items-center gap-3 text-zinc-300 hover:text-white" data-testid="admin-back-link">
           <ArrowLeft className="h-4 w-4" /><LogoMark className="h-5" /><span className="op-label !text-white">Outsiders</span>
         </Link>
         <div className="flex items-center gap-4">
@@ -146,7 +151,7 @@ export default function Admin() {
       {user && (
         <nav className="mx-auto mt-12 flex max-w-5xl flex-wrap items-center gap-2" data-testid="admin-tabs">
           {tabs.map(([k, l]) => (
-            <button key={k} onClick={() => setView(k)} data-testid={`admin-tab-${k}`}
+            <button key={k} onClick={() => go(k)} data-testid={`admin-tab-${k}`}
               className={`rounded-full px-5 py-2 font-mono text-[11px] uppercase tracking-[0.2em] ${view === k ? "bg-white text-black" : "border border-white/15 text-zinc-300 hover:text-white"}`}>{l}</button>
           ))}
           <div className="ml-auto flex flex-wrap items-center gap-5">

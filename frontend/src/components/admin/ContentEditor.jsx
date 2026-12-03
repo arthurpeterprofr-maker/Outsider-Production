@@ -10,6 +10,7 @@ import { FieldEditor } from "./FieldEditor";
 import { HomeOrderEditor } from "./HomeOrderEditor";
 import { useAdminLang, useAT } from "../../lib/adminI18n";
 import { TABS_EN } from "../../lib/adminLabels";
+import { DraftContext, fillTechnicalIds, unsaved } from "../../lib/adminDraft";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -41,21 +42,31 @@ export const ContentEditor = () => {
   const dirty = draft !== site;
 
   useEffect(() => { setDraft(site); }, [site]);
+  // Warn before closing the tab or leaving the admin with unsaved changes.
   useEffect(() => {
-    const t = setTimeout(() => localStorage.setItem(PREVIEW_KEY, JSON.stringify(draft)), 300);
+    unsaved.current = dirty;
+    if (!dirty) return undefined;
+    const warn = (e) => { e.preventDefault(); e.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+  useEffect(() => () => { unsaved.current = false; }, []);
+  useEffect(() => {
+    const t = setTimeout(() => localStorage.setItem(PREVIEW_KEY, JSON.stringify(fillTechnicalIds(draft))), 300);
     return () => clearTimeout(t);
   }, [draft]);
 
   const openPreview = () => {
-    localStorage.setItem(PREVIEW_KEY, JSON.stringify(draft));
+    localStorage.setItem(PREVIEW_KEY, JSON.stringify(fillTechnicalIds(draft)));
     window.open("/?preview=1", "op-preview");
   };
 
   const save = async () => {
     setBusy(true);
     try {
-      await axios.put(`${API}/admin/content`, { content: draft }, { withCredentials: true });
-      setSite(draft);
+      const content = fillTechnicalIds(draft);
+      await axios.put(`${API}/admin/content`, { content }, { withCredentials: true });
+      setSite(content);
       setVersionsKey((k) => k + 1);
       toast.success(a.saved);
     } catch (e) {
@@ -66,6 +77,7 @@ export const ContentEditor = () => {
   };
 
   return (
+    <DraftContext.Provider value={draft}>
     <div data-testid="content-editor">
       <div className="sticky top-0 z-10 -mx-5 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 bg-[#050505]/95 px-5 py-4 backdrop-blur sm:-mx-10 sm:px-10">
         <div className="op-noscrollbar flex w-full gap-2 overflow-x-auto md:w-auto md:flex-wrap">
@@ -77,8 +89,9 @@ export const ContentEditor = () => {
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          {dirty && <button onClick={() => setDraft(site)} className="op-icon-btn" aria-label="annuler" data-testid="cms-reset-btn"><RotateCcw className="h-4 w-4" /></button>}
-          <button onClick={() => setShowVersions((s) => !s)} className="op-icon-btn" aria-label="historique" data-testid="cms-history-btn"><History className="h-4 w-4" /></button>
+          {dirty && <span className="font-body text-sm text-amber-300" data-testid="cms-unsaved">{a.unsavedChanges}</span>}
+          {dirty && <button onClick={() => { if (window.confirm(a.confirmDiscard)) setDraft(site); }} className="op-admin-btn" data-testid="cms-reset-btn"><RotateCcw className="h-4 w-4" />{a.discard}</button>}
+          <button onClick={() => setShowVersions((s) => !s)} className="op-admin-btn" data-testid="cms-history-btn"><History className="h-4 w-4" />{a.historyBtn}</button>
           <button onClick={openPreview} className="op-btn !py-3" data-testid="cms-preview-btn"><Eye className="h-4 w-4" /><span>{a.preview}</span></button>
           <button onClick={save} disabled={busy || !dirty} className="op-btn !py-3" data-testid="cms-save-btn"><Save className="h-4 w-4" /><span>{busy ? "…" : a.save}</span></button>
         </div>
@@ -97,5 +110,6 @@ export const ContentEditor = () => {
           : <FieldEditor k={tab} value={draft[tab]} path={tab} depth={0} onChange={(nv) => setDraft({ ...draft, [tab]: nv })} />}
       </div>
     </div>
+    </DraftContext.Provider>
   );
 };

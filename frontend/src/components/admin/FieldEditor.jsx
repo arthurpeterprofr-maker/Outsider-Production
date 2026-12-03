@@ -6,6 +6,7 @@ import { asset } from "../../lib/i18n";
 import { useAdminLang, useAT } from "../../lib/adminI18n";
 import { LABELS_EN } from "../../lib/adminLabels";
 import { VideoField } from "./VideoField";
+import { useDraft, isPlaceholder } from "../../lib/adminDraft";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -21,7 +22,7 @@ const LABELS = {
   footer: "Pied de page", marquee: "Bandeau défilant", people: "Personnes", quotes: "Citations", source: "Source",
   detail: "Détail", links: "Liens", form: "Formulaire", labels: "Libellés", location: "Adresse", eyebrow: "Sur-titre",
   scroll: "Texte défiler", text: "Texte", id: "Ancre (ne pas modifier)", projectTypes: "Types de projet", blurb: "Description",
-  artists: "Artistes résidents", artistFilters: "Filtres", slug: "Identifiant d'URL (sans espaces)", tags: "Catégories (clés des filtres)",
+  artists: "Artistes résidents", artistFilters: "Filtres", tags: "Catégories (cliquez pour cocher)",
   logoMark: "Logo miniature — menu, admin (PNG blanc sur fond transparent)", logoFull: "Logo entier — ouverture animée et pied de page (PNG blanc sur fond transparent)",
   laurels: "Lauriers (festivals)", laurelTag: "Mention sous les lauriers",
   aiStudio: "AI Studio", voiceRoom: "The Voice Room", aiStudioMedia: "AI Studio — vidéos", voiceRoomMedia: "Voice Room — vidéos",
@@ -37,9 +38,56 @@ const LABELS = {
 };
 const IMAGE_KEYS = ["img", "image", "poster", "hero", "about", "manifesto", "logoMark", "logoFull", "logo"];
 const VIDEO_KEYS = ["video", "trailer"];
+// Technical fields filled automatically: hidden from the client.
+const HIDDEN_KEYS = ["id", "route", "slug", "key"];
+// Lists whose items must stay as they are (the site menu is tied to the pages).
+const LOCKED_PATHS = [/^(fr|en)\.nav$/];
 const LONG_KEYS = ["bio", "synopsis", "quote", "intro", "note", "blurb", "text", "paragraphs", "success"];
 
-const labelOf = (k, lang = "fr") => (typeof k === "number" ? `#${k + 1}` : (lang === "en" ? LABELS_EN[k] : LABELS[k]) || LABELS[k] || k);
+const labelOf = (k, lang = "fr") => (typeof k === "number" ? `${lang === "en" ? "Item" : "Élément"} ${k + 1}` : (lang === "en" ? LABELS_EN[k] : LABELS[k]) || LABELS[k] || k);
+
+// Name shown for a list item (its title or name), used in headers and in the delete confirmation.
+const itemName = (item, lang) => {
+  if (typeof item === "string") return item;
+  const raw = item?.title || item?.name || item?.label || item?.fr;
+  const v = raw && typeof raw === "object" ? raw[lang] || raw.fr || raw.en : raw;
+  return Array.isArray(v) ? v.join(" ") : v || "";
+};
+
+const Label = ({ children, value }) => {
+  const a = useAT();
+  return (
+    <span className="op-admin-label">
+      {children}
+      {isPlaceholder(value) && <span className="op-admin-todo" data-testid="cms-todo-badge">{a.toFill}</span>}
+    </span>
+  );
+};
+
+// Category picker for an artist: ticks the filters defined in « Filtres artistes ».
+const TagsField = ({ value, onChange, path }) => {
+  const draft = useDraft();
+  const lang = useAdminLang();
+  const groups = Array.isArray(draft?.artistFilters) ? draft.artistFilters : [];
+  const toggle = (key) => onChange(value.includes(key) ? value.filter((x) => x !== key) : [...value, key]);
+  return (
+    <div className="space-y-3" data-testid={`cms-tags-${path}`}>
+      {groups.map((g, gi) => (
+        <div key={gi} className="flex flex-wrap gap-2">
+          {(Array.isArray(g) ? g : []).filter((f) => f?.key).map((f) => {
+            const on = value.includes(f.key);
+            return (
+              <button key={f.key} type="button" onClick={() => toggle(f.key)} aria-pressed={on} data-testid={`cms-tag-${path}-${f.key}`}
+                className={`rounded-full px-4 py-2 font-body text-sm ${on ? "bg-white text-black" : "border border-white/20 text-zinc-300 hover:text-white"}`}>
+                {(lang === "en" ? f.en : f.fr) || f.fr || f.key}
+              </button>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+};
 
 const blank = (v) => {
   if (typeof v === "string") return "";
@@ -47,6 +95,24 @@ const blank = (v) => {
   if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, blank(x)]));
   return v;
 };
+
+// Phone photos are often heavier than the 6 MB limit: large JPEG/WebP files are resized in the browser first.
+const shrink = (file) => new Promise((resolve) => {
+  if (!/image\/(jpeg|webp)/.test(file.type) || file.size < 2 * 1024 * 1024) { resolve(file); return; }
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const scale = Math.min(1, 2400 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * scale);
+    c.height = Math.round(img.height * scale);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    c.toBlob((b) => resolve(b ? new File([b], file.name.replace(/\.\w+$/, ".jpg"), { type: "image/jpeg" }) : file), "image/jpeg", 0.85);
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); resolve(file); };
+  img.src = url;
+});
 
 const ImageField = ({ value, onChange, path }) => {
   const ref = useRef(null);
@@ -58,7 +124,7 @@ const ImageField = ({ value, onChange, path }) => {
     setBusy(true);
     try {
       const fd = new FormData();
-      fd.append("file", file);
+      fd.append("file", await shrink(file));
       const { data } = await axios.post(`${API}/admin/media`, fd, { withCredentials: true });
       onChange(data.url);
       toast.success(a.imgUploaded);
@@ -69,13 +135,15 @@ const ImageField = ({ value, onChange, path }) => {
       e.target.value = "";
     }
   };
+  const isLogo = path.includes("logo");
   return (
-    <div className="flex items-center gap-4">
-      {value && <img src={asset(value)} alt="" className={`h-16 w-16 shrink-0 ${path.includes("logo") ? "bg-zinc-900 object-contain p-1" : "object-cover"}`} />}
-      <input className="op-admin-input flex-1" value={value} onChange={(e) => onChange(e.target.value)} data-testid={`cms-${path}`} />
+    <div className="flex flex-wrap items-center gap-4">
+      {value
+        ? <img src={asset(value)} alt="" className={`h-24 w-24 shrink-0 border border-white/10 ${isLogo ? "bg-zinc-900 object-contain p-2" : "object-cover"}`} data-testid={`cms-img-${path}`} />
+        : <span className="flex h-24 w-24 shrink-0 items-center justify-center border border-dashed border-white/20 text-center font-body text-xs text-zinc-500">{a.noImage}</span>}
       <input ref={ref} type="file" accept="image/*" hidden onChange={upload} />
-      <button type="button" onClick={() => ref.current?.click()} className="op-icon-btn shrink-0" disabled={busy} aria-label="upload" data-testid={`cms-upload-${path}`}>
-        <ImageUp className="h-4 w-4" />
+      <button type="button" onClick={() => ref.current?.click()} className="op-admin-btn" disabled={busy} data-testid={`cms-upload-${path}`}>
+        <ImageUp className="h-4 w-4" />{busy ? a.uploading : value ? a.changeImage : a.chooseImage}
       </button>
     </div>
   );
@@ -84,6 +152,15 @@ const ImageField = ({ value, onChange, path }) => {
 export const FieldEditor = ({ k, value, onChange, path, depth = 0 }) => {
   const lang = useAdminLang();
   const key = typeof k === "number" ? "" : k;
+  if (HIDDEN_KEYS.includes(key)) return null;
+  if (key === "tags" && Array.isArray(value)) {
+    return (
+      <div className="block">
+        <Label>{labelOf(k, lang)}</Label>
+        <div className="mt-2"><TagsField value={value} onChange={onChange} path={path} /></div>
+      </div>
+    );
+  }
   if (typeof value === "boolean") {
     return (
       <button type="button" role="switch" aria-checked={value} onClick={() => onChange(!value)} data-testid={`cms-${path}`}
@@ -91,7 +168,7 @@ export const FieldEditor = ({ k, value, onChange, path, depth = 0 }) => {
         <span className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-300 ${value ? "bg-white" : "bg-white/15"}`}>
           <span className={`absolute top-1 h-4 w-4 rounded-full transition-transform duration-300 ${value ? "translate-x-6 bg-black" : "translate-x-1 bg-zinc-400"}`} />
         </span>
-        <span className="op-label !text-[10px] !tracking-[0.2em]">{labelOf(k, lang)}</span>
+        <span className="op-admin-label">{labelOf(k, lang)}</span>
       </button>
     );
   }
@@ -99,12 +176,12 @@ export const FieldEditor = ({ k, value, onChange, path, depth = 0 }) => {
     const long = LONG_KEYS.includes(key) || value.length > 90 || LONG_KEYS.some((l) => path.includes(`${l}.`));
     return (
       <label className="block">
-        <span className="op-label !text-[10px] !tracking-[0.2em]">{labelOf(k, lang)}</span>
+        <Label value={value}>{labelOf(k, lang)}</Label>
         <div className="mt-2">
           {IMAGE_KEYS.includes(key) || /\.photos\.\d+$/.test(path) ? <ImageField value={value} onChange={onChange} path={path} />
             : VIDEO_KEYS.includes(key) || /^artists\.\d+\.videos\.\d+\.link$/.test(path) ? <VideoField value={value} onChange={onChange} path={path} />
             : long ? <textarea rows={3} className="op-admin-input" value={value} onChange={(e) => onChange(e.target.value)} data-testid={`cms-${path}`} />
-            : <input className="op-admin-input" value={value} onChange={(e) => onChange(e.target.value)} readOnly={key === "id" || key === "route"} data-testid={`cms-${path}`} />}
+            : <input className="op-admin-input" value={value} onChange={(e) => onChange(e.target.value)} data-testid={`cms-${path}`} />}
         </div>
       </label>
     );
@@ -119,12 +196,11 @@ export const FieldEditor = ({ k, value, onChange, path, depth = 0 }) => {
       </div>
     );
     if (depth === 0) return body;
-    const raw = value.title || value.name || value.label;
-    const name = typeof raw === "object" ? raw?.[lang] || raw?.fr || raw?.en : raw;
+    const name = itemName(value, lang);
     return (
       <details className="group border border-white/10 bg-white/[0.02]" open={depth > 1}>
         <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-display text-lg text-white">
-          {labelOf(k, lang)}{typeof k === "number" && name ? ` — ${name}` : ""}<ChevronDown className="h-4 w-4 text-zinc-400 transition-transform group-open:rotate-180" />
+          {typeof k === "number" && name ? name : labelOf(k, lang)}<ChevronDown className="h-4 w-4 text-zinc-400 transition-transform group-open:rotate-180" />
         </summary>
         <div className="border-t border-white/10 p-4">{body}</div>
       </details>
@@ -146,16 +222,24 @@ const ArrayEditor = ({ k, value, onChange, path, depth }) => {
     next.splice(to, 0, item);
     onChange(next);
   };
-  const canReorder = value.length > 1;
   const lang = useAdminLang();
   const a = useAT();
+  const locked = LOCKED_PATHS.some((re) => re.test(path));
+  const canReorder = !locked && value.length > 1;
+  const remove = (i) => {
+    const name = itemName(value[i], lang);
+    if (!window.confirm(a.confirmRemoveItem(name))) return;
+    onChange(value.filter((_, j) => j !== i));
+  };
   return (
     <div className={depth > 0 ? "border border-white/10 p-4" : ""}>
       <div className="mb-4 flex items-center justify-between">
         <span className="font-display text-lg text-white">{labelOf(k, lang)}</span>
-        <button type="button" onClick={() => onChange([...value, template])} className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-300 hover:text-white" data-testid={`cms-add-${path}`}>
-          <Plus className="h-3.5 w-3.5" />{a.add}
-        </button>
+        {!locked && (
+          <button type="button" onClick={() => onChange([...value, template])} className="op-admin-btn" data-testid={`cms-add-${path}`}>
+            <Plus className="h-3.5 w-3.5" />{a.add}
+          </button>
+        )}
       </div>
       <div className="space-y-4">
         {value.map((item, i) => (
@@ -179,9 +263,11 @@ const ArrayEditor = ({ k, value, onChange, path, depth }) => {
             <div className="flex-1">
               <FieldEditor k={i} value={item} path={`${path}.${i}`} depth={depth + 1} onChange={(nv) => set(i, nv)} />
             </div>
-            <button type="button" onClick={() => onChange(value.filter((_, j) => j !== i))} className="mt-6 text-zinc-500 hover:text-red-400" aria-label="remove" data-testid={`cms-remove-${path}.${i}`}>
-              <Trash2 className="h-4 w-4" />
-            </button>
+            {!locked && (
+              <button type="button" onClick={() => remove(i)} className="mt-6 text-zinc-500 hover:text-red-400" aria-label={a.remove} title={a.remove} data-testid={`cms-remove-${path}.${i}`}>
+                <Trash2 className="h-4 w-4" />
+              </button>
+            )}
           </div>
         ))}
       </div>

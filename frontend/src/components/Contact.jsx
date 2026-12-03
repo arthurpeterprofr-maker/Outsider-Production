@@ -82,7 +82,7 @@ export const Contact = () => {
       <div className="mx-auto max-w-[1500px] px-5 sm:px-10">
         <div className="text-center">
           <Reveal className="flex justify-center"><Label>{t.contact.label}</Label></Reveal>
-          <MaskLines key={lang} lines={t.contact.title} className="mt-6 font-display text-5xl leading-[1] text-white sm:text-7xl lg:text-8xl" />
+          <MaskLines key={lang} lines={t.contact.title} className="mt-6 font-display text-5xl leading-[1.05] text-white sm:text-6xl lg:text-7xl" />
         </div>
         <div className="mt-20 grid grid-cols-1 gap-16 pb-24 lg:grid-cols-12 lg:gap-20">
           <Reveal className="lg:col-span-7"><ContactForm /></Reveal>

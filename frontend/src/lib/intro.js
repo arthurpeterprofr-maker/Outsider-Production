@@ -1,6 +1,7 @@
 const KEY = "op-intro-seen";
 
-export const SHOW_INTRO = typeof window !== "undefined" && !sessionStorage.getItem(KEY);
+// Écran de chargement désactivé : la maquette ouvre directement sur le hero.
+export const SHOW_INTRO = false;
 export const INTRO_MS = 3800;
 export const INTRO_DELAY = SHOW_INTRO ? INTRO_MS / 1000 + 0.5 : 0;
 let played = !SHOW_INTRO;

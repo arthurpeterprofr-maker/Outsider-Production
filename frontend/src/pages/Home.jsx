@@ -1,6 +1,5 @@
 import { Nav } from "../components/Nav";
 import { Hero } from "../components/Hero";
-import { Marquee } from "../components/Marquee";
 import { About } from "../components/About";
 import { Founders } from "../components/Founders";
 import { Manifesto } from "../components/Manifesto";
@@ -39,7 +38,6 @@ export default function Home() {
       <Intro />
       <Nav />
       <Hero />
-      <Marquee />
       {order.filter((s) => s.show !== false && SECTIONS[s.id]).map((s) => {
         const Section = SECTIONS[s.id];
         return <Section key={s.id} />;

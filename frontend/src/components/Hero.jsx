@@ -76,7 +76,7 @@ export const Hero = () => {
       >
         <span className="op-label !text-[10px]">{t.hero.scroll}</span>
         <span className="relative block h-12 w-px overflow-hidden bg-white/20">
-          <span className="op-scroll-dot absolute left-0 top-0 h-4 w-px bg-white" />
+          <span className="op-scroll-dot absolute start-0 top-0 h-4 w-px bg-white" />
         </span>
         <ArrowDown className="h-3 w-3 transition-transform duration-500 group-hover:translate-y-1" />
       </motion.button>

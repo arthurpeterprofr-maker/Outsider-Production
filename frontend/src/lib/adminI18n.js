@@ -26,7 +26,7 @@ const STR = {
     restoredFrom: (d) => ` · restauration du ${d}`, restore: "Restaurer", confirmRestore: (d) => `Restaurer la version du ${d} ? Elle sera publiée immédiatement.`,
     restored: "Version restaurée et publiée", restoreFailed: "Échec de la restauration",
     saved: "Contenu enregistré — le site est à jour", saveFailed: "Échec de l'enregistrement", preview: "Aperçu", save: "Enregistrer",
-    editorHelp: "Choisissez une page ci-dessous. 1. Modifiez les textes, photos ou vidéos. 2. Cliquez sur « Aperçu » pour voir le résultat (rien n'est encore public). 3. Cliquez sur « Enregistrer » pour mettre le site à jour. En cas d'erreur, « Versions précédentes » permet de revenir en arrière.",
+    editorHelp: "Choisissez une page ci-dessous. Chaque texte existe en français, anglais et arabe ; un texte arabe laissé vide affiche le français. 1. Modifiez les textes, photos ou vidéos. 2. Cliquez sur « Aperçu » pour voir le résultat (rien n'est encore public). 3. Cliquez sur « Enregistrer » pour mettre le site à jour. En cas d'erreur, « Versions précédentes » permet de revenir en arrière.",
     add: "Ajouter", dragHint: "Glisser pour réordonner", imgUploaded: "Image importée — pensez à enregistrer", uploadFailed: "Échec de l'import",
     uploadVideo: "Importer un fichier vidéo (500 Mo max)", uploadingVideo: "Import de la vidéo…", videoUploaded: "Vidéo importée — pensez à enregistrer",
     homeOrderHelp: "L'ouverture (titre et bandeau défilant) reste toujours en haut. Glissez les sections pour changer leur ordre ; l'œil masque une section sans la supprimer.",
@@ -44,7 +44,7 @@ const STR = {
     },
     blockNames: { opening: "Ouverture (haut de la page)", pageTexts: "Textes de la page", videos: "Vidéos et projets", contactTexts: "Textes de la section contact", logos: "Logos" },
     blockHints: {
-      order: "Changez l'ordre des sections de l'accueil ou masquez-en une.", founders: "Textes en français et en anglais, puis noms et photos.", press: "Textes et citations, puis les lauriers des festivals.",
+      order: "Changez l'ordre des sections de l'accueil ou masquez-en une.", founders: "Textes en français, anglais et arabe, puis noms et photos.", press: "Textes et citations, puis les lauriers des festivals.",
       films: "Cliquez sur un film pour le modifier.", commercials: "Cliquez sur une publicité pour la modifier.", artists: "Cliquez sur un artiste pour le modifier.",
       artistFilters: "Les catégories proposées sur la page Artistes.", contact: "Email, téléphone, WhatsApp et réseaux affichés sur le site.", nav: "Les noms des rubriques du menu (l'ordre est fixe).",
     },
@@ -55,6 +55,7 @@ const STR = {
     remove: "Supprimer", confirmRemoveItem: (n) => (n ? `Supprimer « ${n} » ? Vous pourrez encore annuler tant que vous n'avez pas enregistré.` : "Supprimer cet élément ? Vous pourrez encore annuler tant que vous n'avez pas enregistré."),
     unsavedChanges: "Modifications non enregistrées", discard: "Annuler les modifications", confirmDiscard: "Annuler toutes les modifications non enregistrées ?",
     historyBtn: "Versions précédentes", confirmLeave: "Vos modifications ne sont pas enregistrées et seront perdues. Quitter quand même ?",
+    arEmpty: "Vide : le texte français s'affiche", arStale: "Le français a changé : traduction à revoir",
   },
   en: {
     error: "Error", password: "Password", signIn: "Sign in", forgot: "Forgot password?",
@@ -73,7 +74,7 @@ const STR = {
     restoredFrom: (d) => ` · restore of ${d}`, restore: "Restore", confirmRestore: (d) => `Restore the version from ${d}? It will be published immediately.`,
     restored: "Version restored and published", restoreFailed: "Restore failed",
     saved: "Content saved — the site is up to date", saveFailed: "Save failed", preview: "Preview", save: "Save",
-    editorHelp: "Pick a page below. 1. Change texts, photos or videos. 2. Click « Preview » to see the result (nothing is public yet). 3. Click « Save » to update the site. If something goes wrong, « Previous versions » lets you go back.",
+    editorHelp: "Pick a page below. Each text exists in French, English and Arabic; an Arabic text left empty shows the French one. 1. Change texts, photos or videos. 2. Click « Preview » to see the result (nothing is public yet). 3. Click « Save » to update the site. If something goes wrong, « Previous versions » lets you go back.",
     add: "Add", dragHint: "Drag to reorder", imgUploaded: "Image uploaded — remember to save", uploadFailed: "Upload failed",
     uploadVideo: "Upload a video file (500 MB max)", uploadingVideo: "Uploading video…", videoUploaded: "Video uploaded — remember to save",
     homeOrderHelp: "The opening (title and scrolling banner) always stays at the top. Drag sections to change their order; the eye hides a section without deleting it.",
@@ -91,7 +92,7 @@ const STR = {
     },
     blockNames: { opening: "Opening (top of the page)", pageTexts: "Page texts", videos: "Videos and projects", contactTexts: "Contact section texts", logos: "Logos" },
     blockHints: {
-      order: "Change the order of the home sections or hide one.", founders: "French and English texts, then names and photos.", press: "Texts and quotes, then the festival laurels.",
+      order: "Change the order of the home sections or hide one.", founders: "French, English and Arabic texts, then names and photos.", press: "Texts and quotes, then the festival laurels.",
       films: "Click a film to edit it.", commercials: "Click a commercial to edit it.", artists: "Click an artist to edit them.",
       artistFilters: "The categories offered on the Artists page.", contact: "Email, phone, WhatsApp and social links shown on the site.", nav: "The names of the menu entries (the order is fixed).",
     },
@@ -102,6 +103,7 @@ const STR = {
     remove: "Delete", confirmRemoveItem: (n) => (n ? `Delete « ${n} »? You can still undo until you save.` : "Delete this item? You can still undo until you save."),
     unsavedChanges: "Unsaved changes", discard: "Discard changes", confirmDiscard: "Discard all unsaved changes?",
     historyBtn: "Previous versions", confirmLeave: "Your changes are not saved and will be lost. Leave anyway?",
+    arEmpty: "Empty: the French text is shown", arStale: "French changed: translation to update",
   },
 };
 

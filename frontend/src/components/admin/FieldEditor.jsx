@@ -15,7 +15,7 @@ export const LABELS = {
   bio: "Biographie", role: "Rôle", name: "Nom", items: "Éléments", columns: "Colonnes", quote: "Citation",
   tail: "Phrases finales", note: "Texte", values: "Valeurs", intro: "Introduction", synopsis: "Synopsis",
   festivals: "Festivals", year: "Année", director: "Réalisation", poster: "Affiche", netflix: "Lien Netflix",
-  type: "Type", fr: "Français", en: "Anglais", img: "Photo", image: "Image", email: "Email", phone: "Téléphone",
+  type: "Type", fr: "Français", en: "Anglais", ar: "Arabe", img: "Photo", image: "Image", email: "Email", phone: "Téléphone",
   whatsapp: "Numéro WhatsApp (avec l'indicatif, ex. +212 6 12 34 56 78 ; laisser vide pour masquer le bouton WhatsApp)",
   whatsappButton: "Texte du bouton WhatsApp", whatsappMessage: "Message pré-rempli dans WhatsApp",
   instagram: "Lien Instagram", linkedin: "Lien LinkedIn", client: "Client", nav: "Menu", hero: "Accueil",
@@ -48,7 +48,9 @@ const ADD_LABELS = {
     festivals: "Add a selection", quotes: "Add a quote", items: "Add a line", columns: "Add a column" },
 };
 const thumbOf = (v) => (v && typeof v === "object" ? v.poster || v.image || v.img || v.logo || (Array.isArray(v.photos) ? v.photos[0] : "") || "" : "");
-const isBiPair = (v) => v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length === 2 && typeof v.fr === "string" && typeof v.en === "string";
+// A text given in each language, e.g. { fr, en } or { fr, en, ar } (the Arabic one is added when missing).
+const isBiPair = (v) => v && typeof v === "object" && !Array.isArray(v) && typeof v.fr === "string" && typeof v.en === "string"
+  && Object.keys(v).every((k) => ["fr", "en", "ar"].includes(k)) && (v.ar === undefined || typeof v.ar === "string");
 
 const IMAGE_KEYS = ["img", "image", "poster", "hero", "about", "manifesto", "logoMark", "logoFull", "logo"];
 const VIDEO_KEYS = ["video", "trailer"];
@@ -163,20 +165,30 @@ const ImageField = ({ value, onChange, path }) => {
   );
 };
 
-// French and English versions of one text, side by side.
-export const BiPair = ({ label, fr, en, onFr, onEn, path, long }) => {
-  const box = (lng, v, set) => (
-    <div className="min-w-0">
-      <span className="mb-1 block font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500">{lng === "fr" ? "Français" : "English"}</span>
-      {long
-        ? <textarea rows={3} className="op-admin-input" value={v ?? ""} onChange={(e) => set(e.target.value)} data-testid={`cms-${path}.${lng}`} />
-        : <input className="op-admin-input" value={v ?? ""} onChange={(e) => set(e.target.value)} data-testid={`cms-${path}.${lng}`} />}
-    </div>
-  );
+// French, English and Arabic versions of one text, side by side. An empty Arabic text shows the French one on the site.
+const LANG_NAMES = { fr: "Français", en: "English", ar: "العربية" };
+export const BiPair = ({ label, fr, en, ar, onFr, onEn, onAr, path, long, arStale }) => {
+  const a = useAT();
+  const box = (lng, v, set) => {
+    const rtl = lng === "ar";
+    const props = { className: "op-admin-input", value: v ?? "", onChange: (e) => set(e.target.value), "data-testid": `cms-${path}.${lng}`,
+      ...(rtl ? { dir: "rtl", lang: "ar", placeholder: a.arEmpty } : {}) };
+    return (
+      <div className="min-w-0">
+        <span className="mb-1 flex flex-wrap items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500">
+          <span className={rtl ? "op-lang-ar text-[13px] normal-case" : ""}>{LANG_NAMES[lng]}</span>
+          {rtl && arStale && <span className="op-admin-todo font-body normal-case tracking-normal" data-testid={`cms-${path}.ar-stale`}>{a.arStale}</span>}
+        </span>
+        {long ? <textarea rows={3} {...props} /> : <input {...props} />}
+      </div>
+    );
+  };
   return (
     <div className="block">
       {label && <Label value={isPlaceholder(fr) ? fr : en}>{label}</Label>}
-      <div className="mt-2 grid gap-3 md:grid-cols-2">{box("fr", fr, onFr)}{box("en", en, onEn)}</div>
+      <div className={`mt-2 grid gap-3 md:grid-cols-2 ${onAr ? "xl:grid-cols-3" : ""}`}>
+        {box("fr", fr, onFr)}{box("en", en, onEn)}{onAr && box("ar", ar, onAr)}
+      </div>
     </div>
   );
 };
@@ -221,8 +233,8 @@ export const FieldEditor = ({ k, value, onChange, path, depth = 0, defaultOpen =
   }
   if (isBiPair(value)) {
     const long = LONG_KEYS.includes(key) || value.fr.length > 90;
-    return <BiPair label={labelOf(k, lang)} fr={value.fr} en={value.en} long={long} path={path}
-      onFr={(v) => onChange({ ...value, fr: v })} onEn={(v) => onChange({ ...value, en: v })} />;
+    return <BiPair label={labelOf(k, lang)} fr={value.fr} en={value.en} ar={value.ar ?? ""} long={long} path={path}
+      onFr={(v) => onChange({ ...value, fr: v })} onEn={(v) => onChange({ ...value, en: v })} onAr={(v) => onChange({ ...value, ar: v })} />;
   }
   if (Array.isArray(value)) return <ArrayEditor k={k} value={value} onChange={onChange} path={path} depth={depth} />;
   if (value && typeof value === "object") {

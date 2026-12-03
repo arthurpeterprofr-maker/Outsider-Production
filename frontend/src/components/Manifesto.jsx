@@ -33,10 +33,10 @@ export const Manifesto = () => {
 
         <div className="mt-20 grid grid-cols-2 border-t border-white/15 sm:grid-cols-3 lg:grid-cols-5" data-testid="manifesto-values">
           {t.manifesto.values.map((v, i) => (
-            <Reveal key={v} delay={i * 0.08} className="group relative border-b border-white/15 p-6 sm:border-r lg:border-b-0 [&:last-child]:border-r-0">
+            <Reveal key={v} delay={i * 0.08} className="group relative border-b border-white/15 p-6 sm:border-e lg:border-b-0 [&:last-child]:border-e-0">
               <span className="font-mono text-xs text-zinc-400">0{i + 1}</span>
               <p className="mt-10 font-display text-2xl text-white transition-transform duration-500 group-hover:translate-x-2">{v}</p>
-              <span className="absolute bottom-0 left-0 h-px w-0 bg-white transition-[width] duration-700 group-hover:w-full" />
+              <span className="absolute bottom-0 start-0 h-px w-0 bg-white transition-[width] duration-700 group-hover:w-full" />
             </Reveal>
           ))}
         </div>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { useLang, asset } from "../lib/i18n";
+import { useLang, asset, pick } from "../lib/i18n";
 import { SmoothScroll } from "../lib/smooth";
 import { Nav } from "../components/Nav";
 import { Footer } from "../components/Footer";
@@ -12,7 +12,7 @@ const FilterRow = ({ items, active, onPick, lang, i }) => (
     {items.map((f) => (
       <button key={f.key} onClick={() => onPick(f.key)} data-testid={`artist-filter-${f.key}`}
         className={`font-mono text-[11px] uppercase tracking-[0.25em] transition-colors duration-300 ${active === f.key ? "text-white" : "text-zinc-500 hover:text-zinc-200"}`}>
-        {f[lang] || f.key}
+        {pick(f, lang) || f.key}
       </button>
     ))}
   </div>

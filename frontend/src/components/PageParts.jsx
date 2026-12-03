@@ -52,7 +52,7 @@ export const PageCta = ({ label, testId }) => {
   return (
     <section className="mx-auto max-w-[1500px] px-5 py-28 sm:px-10 sm:py-40">
       <button type="button" onClick={() => go("contact")} data-testid={testId}
-        className="group flex w-full items-center justify-between gap-6 border-y border-white/15 py-10 text-left">
+        className="group flex w-full items-center justify-between gap-6 border-y border-white/15 py-10 text-start">
         <span className="font-display text-4xl italic text-white transition-transform duration-700 group-hover:translate-x-3 sm:text-6xl lg:text-7xl">{label}</span>
         <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-white/30 transition-[background-color,color,transform] duration-500 group-hover:rotate-45 group-hover:bg-white group-hover:text-black sm:h-20 sm:w-20">
           <ArrowUpRight className="h-5 w-5 sm:h-6 sm:w-6" />

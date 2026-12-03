@@ -37,7 +37,7 @@ export const About = () => {
               </Reveal>
             ))}
           </div>
-          <Reveal delay={0.3} className="mt-12 border-l border-white/30 pl-6">
+          <Reveal delay={0.3} className="mt-12 border-s border-white/30 ps-6">
             {t.about.closing.map((c) => (
               <p key={c} className="font-display text-2xl italic leading-snug text-white sm:text-3xl">{c}</p>
             ))}

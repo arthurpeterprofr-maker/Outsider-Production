@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, Play } from "lucide-react";
-import { useLang, asset } from "../lib/i18n";
+import { useLang, asset, pick } from "../lib/i18n";
 import { VideoPlayer, toPlayable } from "../components/VideoPlayer";
 import { SmoothScroll } from "../lib/smooth";
 import { Nav } from "../components/Nav";
@@ -17,7 +17,7 @@ const FilmBlock = ({ film, a, name, big = false, n = 0 }) => {
   const props = external ? { href: film.link, target: "_blank", rel: "noreferrer" } : media ? { type: "button", onClick: () => setPlaying(true) } : {};
   return (
     <>
-    <Tag {...props} className={`group relative block aspect-video w-full overflow-hidden bg-zinc-900 text-left ${big ? "sm:aspect-[21/9]" : ""}`} data-testid={`artist-film-${n}`}>
+    <Tag {...props} className={`group relative block aspect-video w-full overflow-hidden bg-zinc-900 text-start ${big ? "sm:aspect-[21/9]" : ""}`} data-testid={`artist-film-${n}`}>
       {film?.image && <img src={asset(film.image)} alt={film.title || name} className="h-full w-full object-cover transition-transform duration-[1.6s] group-hover:scale-105" />}
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-black/10" />
       {film?.link && (
@@ -26,7 +26,7 @@ const FilmBlock = ({ film, a, name, big = false, n = 0 }) => {
           {big && a.watch}
         </span>
       )}
-      {film?.title && <span className="absolute bottom-0 left-0 p-5 font-display text-2xl text-white sm:p-8 sm:text-3xl">{film.title}</span>}
+      {film?.title && <span className="absolute bottom-0 start-0 p-5 font-display text-2xl text-white sm:p-8 sm:text-3xl">{film.title}</span>}
     </Tag>
     <AnimatePresence>
       {playing && media && <VideoPlayer media={media} title={film.title || name} onClose={() => setPlaying(false)} />}
@@ -104,12 +104,12 @@ export default function ArtistDetail() {
             <div className="mt-4 flex flex-wrap gap-2">
               {(ar.tags || []).map((tg) => {
                 const f = (site.artistFilters || []).flat().find((x) => x?.key === tg);
-                return <span key={tg} className="rounded-full border border-white/15 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-300">{f?.[lang] || tg}</span>;
+                return <span key={tg} className="rounded-full border border-white/15 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-300">{pick(f, lang) || tg}</span>;
               })}
             </div>
           </div>
           <Reveal delay={0.2} className="lg:col-span-6 xl:col-span-5">
-            <p className="font-body text-sm leading-[1.9] text-zinc-300 sm:text-base" data-testid="artist-bio">{ar.bio?.[lang]}</p>
+            <p className="font-body text-sm leading-[1.9] text-zinc-300 sm:text-base" data-testid="artist-bio">{pick(ar.bio, lang)}</p>
           </Reveal>
           <Link to={`/artistes/${next.slug}`} className="group hidden items-center justify-end gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-zinc-400 hover:text-white xl:col-span-1 xl:flex" data-testid="artist-next-link">
             {a.next}<ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />

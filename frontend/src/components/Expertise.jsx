@@ -13,7 +13,7 @@ export const Expertise = () => {
             <Reveal
               key={c.title}
               delay={i * 0.12}
-              className="group relative overflow-hidden border-b border-white/15 py-10 md:border-b-0 md:border-r md:px-8 md:py-14 md:first:pl-0 md:last:border-r-0"
+              className="group relative overflow-hidden border-b border-white/15 py-10 md:border-b-0 md:border-e md:px-8 md:py-14 md:first:ps-0 md:last:border-e-0"
               data-testid={`expertise-col-${i}`}
             >
               <span className="font-mono text-xs text-zinc-400">0{i + 1}</span>

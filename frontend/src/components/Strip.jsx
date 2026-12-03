@@ -8,7 +8,9 @@ export const useStrip = () => {
   const update = useCallback(() => {
     const el = ref.current;
     if (!el) return;
-    setEdges({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 });
+    // In Arabic (right to left) scrollLeft goes from 0 down to negative values.
+    const x = Math.abs(el.scrollLeft);
+    setEdges({ start: x < 8, end: x + el.clientWidth > el.scrollWidth - 8 });
   }, []);
   useEffect(() => {
     const el = ref.current;
@@ -19,7 +21,12 @@ export const useStrip = () => {
     ro.observe(el);
     return () => { el.removeEventListener("scroll", update); ro.disconnect(); };
   }, [update]);
-  const move = (dir) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.8, behavior: "smooth" });
+  const move = (dir) => {
+    const el = ref.current;
+    if (!el) return;
+    const rtl = getComputedStyle(el).direction === "rtl" ? -1 : 1;
+    el.scrollBy({ left: rtl * dir * el.clientWidth * 0.8, behavior: "smooth" });
+  };
   return { ref, edges, move, update };
 };
 

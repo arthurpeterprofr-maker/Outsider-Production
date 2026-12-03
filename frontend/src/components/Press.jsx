@@ -48,7 +48,7 @@ export const Press = () => {
 
         <div className="mt-20 grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-10" data-testid="press-quotes">
           {p.quotes.map((q, i) => (
-            <Reveal key={`${q.text}-${i}`} delay={i * 0.12} className={`border-l border-white/20 pl-6 ${i === 1 ? "md:mt-16" : ""}`}>
+            <Reveal key={`${q.text}-${i}`} delay={i * 0.12} className={`border-s border-white/20 ps-6 ${i === 1 ? "md:mt-16" : ""}`}>
               <span className="font-display text-6xl leading-none text-zinc-500">“</span>
               <p className="-mt-4 font-display text-2xl italic leading-snug text-white sm:text-3xl" data-testid={`press-quote-${i}`}>{q.text}</p>
               <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.25em] text-zinc-400">— {q.source}</p>

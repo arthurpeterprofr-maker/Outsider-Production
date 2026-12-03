@@ -12,11 +12,11 @@ import { StripRow } from "./Strip";
 const AdCard = ({ c, n, onOpen, className = "" }) => (
   <motion.button layout type="button" onClick={onOpen} data-testid={`commercial-card-${n}`}
     initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.1 }} exit={{ opacity: 0, scale: 0.96 }}
-    transition={{ duration: 0.7, ease: EASE }} className={`group block text-left ${className}`}>
+    transition={{ duration: 0.7, ease: EASE }} className={`group block text-start ${className}`}>
     <div className="relative aspect-[16/10] overflow-hidden bg-zinc-900">
       <img src={asset(c.image)} alt={c.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-[1.4s] ease-out group-hover:scale-105" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-      <span className="absolute right-4 top-4 hidden h-11 w-11 items-center justify-center rounded-full bg-white text-black transition-transform duration-500 lg:flex lg:scale-0 lg:group-hover:scale-100"><Play className="ml-0.5 h-4 w-4 fill-current" /></span>
+      <span className="absolute end-4 top-4 hidden h-11 w-11 items-center justify-center rounded-full bg-white text-black transition-transform duration-500 lg:flex lg:scale-0 lg:group-hover:scale-100"><Play className="ml-0.5 h-4 w-4 fill-current" /></span>
     </div>
     <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">{c.client}{c.year ? ` — ${c.year}` : ""}</p>
     <h3 className="mt-2 font-display text-2xl leading-tight text-white transition-transform duration-500 group-hover:translate-x-1 sm:text-3xl">{c.title}</h3>
@@ -35,7 +35,7 @@ const AdModal = ({ c, onClose, t }) => {
   return (
     <motion.div className="fixed inset-0 z-[80] overflow-y-auto bg-black/90 backdrop-blur-xl" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       transition={{ duration: 0.4 }} onClick={onClose} data-lenis-prevent data-testid="commercial-modal">
-      <button onClick={onClose} className="op-icon-btn fixed right-5 top-5 z-10 bg-black/40" aria-label={t.close} data-testid="commercial-modal-close"><X className="h-4 w-4" /></button>
+      <button onClick={onClose} className="op-icon-btn fixed end-5 top-5 z-10 bg-black/40" aria-label={t.close} data-testid="commercial-modal-close"><X className="h-4 w-4" /></button>
       <motion.div className="mx-auto max-w-6xl px-5 py-20 sm:px-10" initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 20, opacity: 0 }}
         transition={{ duration: 0.7, ease: EASE }} onClick={(e) => e.stopPropagation()}>
         <button type="button" disabled={!media} onClick={() => setPlaying(true)} className="group relative block aspect-video w-full overflow-hidden bg-zinc-900" data-testid="commercial-modal-play">

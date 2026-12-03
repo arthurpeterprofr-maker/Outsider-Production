@@ -1,7 +1,8 @@
 import "@/App.css";
+import "@/rtl.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Toaster } from "./components/ui/sonner";
-import { LangProvider } from "./lib/i18n";
+import { LangProvider, LangDir } from "./lib/i18n";
 import Home from "./pages/Home";
 import Admin from "./pages/Admin";
 import ResetPassword from "./pages/ResetPassword";
@@ -17,6 +18,7 @@ function App() {
     <LangProvider>
       <BrowserRouter>
         <ThemeClass />
+        <LangDir />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/admin" element={<Admin />} />

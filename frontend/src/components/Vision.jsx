@@ -21,7 +21,7 @@ export const Vision = () => {
           {words.map((w, i) => (
             <motion.span
               key={`${w}-${i}`}
-              className="inline-block pr-[0.25em]"
+              className="inline-block pe-[0.25em]"
               variants={{ hidden: { opacity: 0.2 }, show: { opacity: 1, transition: { duration: 0.8, ease: EASE } } }}
             >
               {w}

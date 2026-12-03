@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import axios from "axios";
+import { useLocation } from "react-router-dom";
 import { defaultContent } from "./content";
 import { PREVIEW_KEY, isPreview, readPreview } from "./preview";
 
@@ -14,11 +15,46 @@ export const deepMerge = (base, over) => {
   return out;
 };
 
+// Site languages. Arabic is written right to left.
+export const LANGS = ["fr", "en", "ar"];
+export const isRtl = (l) => l === "ar";
+
+const isStr = (v) => typeof v === "string";
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// Arabic texts with French as the fallback: an empty Arabic text shows the French one, and so does a
+// built-in translation whose French source was changed since (it would translate an outdated text).
+export const withFallback = (fr, ar, frDef, arDef) => {
+  if (fr === undefined) return ar;
+  if (isStr(fr) || isStr(ar)) {
+    if (!isStr(ar) || !ar.trim()) return fr;
+    const stale = isStr(frDef) && ar === arDef && fr !== frDef;
+    return stale ? fr : ar;
+  }
+  if (Array.isArray(fr)) {
+    if (!Array.isArray(ar) || !ar.length) return fr;
+    const base = same(ar, arDef) ? fr : ar; // untouched built-in list: follow the French length
+    return base.map((_, i) => withFallback(fr[i], ar[i], frDef?.[i], arDef?.[i])).filter((x) => x !== undefined);
+  }
+  if (isObj(fr)) {
+    const o = isObj(ar) ? ar : {};
+    const out = { ...o, ...fr };
+    Object.keys(fr).forEach((k) => { out[k] = withFallback(fr[k], o[k], frDef?.[k], arDef?.[k]); });
+    return out;
+  }
+  return ar ?? fr;
+};
+// Text of a { fr, en, ar } field (film synopsis, artist bio…) in the current language, French when missing.
+export const pick = (v, lang) => {
+  if (!isObj(v)) return isStr(v) ? v : "";
+  const x = v[lang];
+  return isStr(x) && x.trim() ? x : v.fr || v.en || "";
+};
+
 export const asset = (url) => (url && url.startsWith("/api/") ? `${BACKEND}${url}` : url);
 
 // Saved menus predate new pages: insert any default page link that is missing, before "contact".
 const withNewPages = (site) => {
-  ["fr", "en"].forEach((l) => {
+  LANGS.forEach((l) => {
     const nav = Array.isArray(site[l]?.nav) ? site[l].nav.map((n) => {
       const d = (defaultContent[l].nav || []).find((x) => x.id === n?.id);
       return d?.route && !n.route ? { ...n, route: d.route } : n;
@@ -50,7 +86,11 @@ const withNewPages = (site) => {
 const build = (over) => withNewPages(deepMerge(defaultContent, over));
 
 export const LangProvider = ({ children }) => {
-  const [lang, setLang] = useState(() => localStorage.getItem("op-lang") || "fr");
+  const [lang, setLang] = useState(() => {
+    let saved = null;
+    try { saved = localStorage.getItem("op-lang"); } catch { /* ignore */ }
+    return LANGS.includes(saved) ? saved : "fr";
+  });
   const [site, setSite] = useState(defaultContent);
 
   const reload = useCallback(async () => {
@@ -74,12 +114,37 @@ export const LangProvider = ({ children }) => {
     return () => window.removeEventListener("storage", onStorage);
   }, [reload]);
   useEffect(() => {
-    localStorage.setItem("op-lang", lang);
+    try { localStorage.setItem("op-lang", lang); } catch { /* ignore */ }
     document.documentElement.lang = lang;
   }, [lang]);
 
-  const value = useMemo(() => ({ lang, setLang, t: site[lang] || defaultContent[lang], site, setSite, reload }), [lang, site, reload]);
+  const t = useMemo(() => (lang === "ar"
+    ? withFallback(site.fr || defaultContent.fr, site.ar, defaultContent.fr, defaultContent.ar)
+    : site[lang] || defaultContent[lang]), [lang, site]);
+  const value = useMemo(() => ({ lang, setLang, t, site, setSite, reload }), [lang, t, site, reload]);
   return <LangContext.Provider value={value}>{children}</LangContext.Provider>;
 };
 
 export const useLang = () => useContext(LangContext);
+
+// Arabic fonts are only downloaded once a visitor picks Arabic.
+const ARABIC_FONTS = "https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap";
+const loadArabicFonts = () => {
+  if (document.getElementById("op-arabic-fonts")) return;
+  const link = document.createElement("link");
+  link.id = "op-arabic-fonts";
+  link.rel = "stylesheet";
+  link.href = ARABIC_FONTS;
+  document.head.appendChild(link);
+};
+
+// Right-to-left layout for Arabic on the public site; the admin keeps its own language and stays left to right.
+export const LangDir = () => {
+  const { lang } = useLang();
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (isRtl(lang)) loadArabicFonts();
+    document.documentElement.dir = isRtl(lang) && !pathname.startsWith("/admin") ? "rtl" : "ltr";
+  }, [lang, pathname]);
+  return null;
+};

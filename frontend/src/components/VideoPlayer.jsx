@@ -41,7 +41,7 @@ export const VideoPlayer = ({ media, title, onClose, closeLabel = "Fermer" }) =>
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}
       data-testid="video-player"
     >
-      <div className="absolute right-5 top-5 z-10 flex gap-2">
+      <div className="absolute end-5 top-5 z-10 flex gap-2">
         <button onClick={fullscreen} className="op-icon-btn bg-black/40" aria-label="plein écran" data-testid="video-fullscreen-btn"><Maximize className="h-4 w-4" /></button>
         <button onClick={onClose} className="op-icon-btn bg-black/40" aria-label={closeLabel} data-testid="video-close-btn"><X className="h-4 w-4" /></button>
       </div>

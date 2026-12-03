@@ -1,24 +1,31 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Menu, X } from "lucide-react";
-import { useLang } from "../lib/i18n";
+import { useLang, LANGS } from "../lib/i18n";
 import { useGoTo } from "../lib/nav";
 import { useLocation } from "react-router-dom";
 import { Logo } from "./Logo";
 import { getIntroDelay } from "../lib/intro";
 
+const LANG_NAMES = { fr: "Français", en: "English", ar: "العربية" };
+const MORE = { fr: "Plus", en: "More", ar: "المزيد" };
+
 const LangToggle = ({ testId }) => {
   const { lang, setLang } = useLang();
   return (
     <div className="flex items-center gap-1 rounded-full border border-white/20 p-1 font-mono text-[11px]" data-testid={testId}>
-      {["fr", "en"].map((l) => (
+      {LANGS.map((l) => (
         <button
           key={l}
           onClick={() => setLang(l)}
           data-testid={`${testId}-${l}`}
-          className={`rounded-full px-3 py-1 uppercase tracking-widest transition-colors duration-300 ${lang === l ? "bg-white text-black" : "text-zinc-300 hover:text-white"}`}
+          lang={l}
+          title={LANG_NAMES[l]}
+          aria-label={LANG_NAMES[l]}
+          aria-pressed={lang === l}
+          className={`rounded-full px-3 py-1 uppercase tracking-widest transition-colors duration-300 ${l === "ar" ? "op-lang-ar" : ""} ${lang === l ? "bg-white text-black" : "text-zinc-300 hover:text-white"}`}
         >
-          {l}
+          {l === "ar" ? "ع" : l}
         </button>
       ))}
     </div>
@@ -35,7 +42,7 @@ const MoreMenu = ({ items, onGo }) => {
   return (
     <div className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
       <button onClick={() => setOpen((v) => !v)} className="op-navlink flex items-center gap-1" aria-expanded={open} data-testid="nav-more">
-        {lang === "en" ? "More" : "Plus"}
+        {MORE[lang] || MORE.fr}
         <ChevronDown className={`h-3 w-3 transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
       </button>
       <AnimatePresence>
@@ -45,11 +52,11 @@ const MoreMenu = ({ items, onGo }) => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.25 }}
-            className="absolute right-0 top-full pt-4"
+            className="absolute end-0 top-full pt-4"
           >
             <div className="flex min-w-[220px] flex-col gap-4 border border-white/15 bg-black/90 p-6 backdrop-blur-xl">
               {items.map((it) => (
-                <button key={it.id} onClick={() => { setOpen(false); onGo(it.id); }} data-testid={`nav-link-${it.id}`} className="op-navlink self-start text-left">
+                <button key={it.id} onClick={() => { setOpen(false); onGo(it.id); }} data-testid={`nav-link-${it.id}`} className="op-navlink self-start text-start">
                   {it.label}
                 </button>
               ))}
@@ -141,7 +148,7 @@ export const Nav = () => {
                   transition={{ delay: 0.25 + i * 0.07, duration: 0.6 }}
                   onClick={() => go(n.id)}
                   data-testid={`mobile-nav-link-${n.id}`}
-                  className="flex items-baseline gap-4 text-left font-display text-5xl text-white"
+                  className="flex items-baseline gap-4 text-start font-display text-5xl text-white"
                 >
                   <span className="font-mono text-xs text-zinc-400">0{i + 1}</span>
                   {n.label}

@@ -16,7 +16,7 @@ const FounderCard = ({ p, i }) => (
     >
       <img src={asset(p.img)} alt={p.name} className="h-full w-full object-cover object-top transition-transform duration-[1.6s] ease-out group-hover:scale-105" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-80 transition-opacity duration-700 group-hover:opacity-40" />
-      <span className="absolute left-5 top-5 font-mono text-xs text-white/80">0{i + 1}</span>
+      <span className="absolute start-5 top-5 font-mono text-xs text-white/80">0{i + 1}</span>
     </motion.div>
     <Reveal delay={0.2 + i * 0.1} className="mt-8">
       <h3 className="font-display text-3xl text-white sm:text-4xl" data-testid={`founder-name-${i}`}>{p.name}</h3>

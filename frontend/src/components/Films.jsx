@@ -9,7 +9,7 @@ export const HOME_LIMIT = 6;
 
 export const SeeAll = ({ to, label, count, testId }) => (
   <Link to={to} onClick={() => window.scrollTo(0, 0)} data-testid={testId}
-    className="group inline-flex items-center gap-3 rounded-full border border-white/25 py-2 pl-5 pr-2 font-mono text-[11px] uppercase tracking-[0.22em] text-white transition-colors duration-500 hover:bg-white hover:text-black">
+    className="group inline-flex items-center gap-3 rounded-full border border-white/25 py-2 ps-5 pe-2 font-mono text-[11px] uppercase tracking-[0.22em] text-white transition-colors duration-500 hover:bg-white hover:text-black">
     {label}{count ? <span className="text-zinc-400 group-hover:text-zinc-600">({count})</span> : null}
     <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-black transition-transform duration-500 group-hover:rotate-45 group-hover:bg-black group-hover:text-white"><ArrowUpRight className="h-3.5 w-3.5" /></span>
   </Link>

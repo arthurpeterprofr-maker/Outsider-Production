@@ -1,0 +1,43 @@
+/* ===== Version arabe (de droite à gauche) =====
+   Activée par dir="rtl" sur <html> (voir LangDir dans lib/i18n.js), uniquement sur le site public.
+   Les polices latines restent en tête de liste : les noms de marque (Outsiders, AI Studio…) gardent
+   Bodoni / Plus Jakarta, l'arabe passe à Amiri (titres) et IBM Plex Sans Arabic (textes). */
+html[dir="rtl"] body { font-family: "Plus Jakarta Sans", "IBM Plex Sans Arabic", sans-serif; }
+html[dir="rtl"] .font-display { font-family: "Bodoni Moda", "Amiri", "Didot", serif; }
+html[dir="rtl"] :is(.font-body, .op-label, .op-navlink, .op-btn, .op-field input, .op-field textarea, .op-field select) {
+  font-family: "Plus Jakarta Sans", "IBM Plex Sans Arabic", sans-serif;
+}
+html[dir="rtl"] .font-mono { font-family: "JetBrains Mono", "IBM Plex Sans Arabic", monospace; }
+.op-lang-ar { font-family: "IBM Plex Sans Arabic", "Plus Jakarta Sans", sans-serif; letter-spacing: 0 !important; }
+
+/* L'espacement des lettres casse la liaison des lettres arabes : on le retire, et les très petits textes grossissent un peu. */
+html[dir="rtl"] :is(.op-label, .op-navlink, .op-btn, [class*="tracking-"]) { letter-spacing: 0 !important; }
+html[dir="rtl"] :is(.op-label, .op-navlink, .op-btn) { font-size: 13px; }
+html[dir="rtl"] [class*="text-[10px]"], html[dir="rtl"] [class*="text-[11px]"] { font-size: 12px !important; }
+/* Pas d'italique en arabe ; un interligne plus large pour les signes au-dessus et au-dessous des lettres. */
+html[dir="rtl"] .font-display { font-style: normal !important; }
+html[dir="rtl"] :is(h1, h2, h3, blockquote).font-display, html[dir="rtl"] .font-display :is(h1, h2, h3) { line-height: 1.35 !important; }
+html[dir="rtl"] .font-body { line-height: 1.9; }
+
+/* Soulignement du menu : part de la droite. */
+html[dir="rtl"] .op-navlink::after { left: auto; right: 0; transform-origin: left; }
+html[dir="rtl"] .op-navlink:hover::after { transform-origin: right; }
+html[dir="rtl"] .op-underline { background-position: 100% 100%; }
+
+/* Flèches de direction retournées (le bouton lecture, lui, ne change pas). */
+html[dir="rtl"] :is(.lucide-arrow-up-right, .lucide-arrow-right, .lucide-arrow-left, .lucide-chevron-right, .lucide-chevron-left) { scale: -1 1; }
+
+/* Petits décalages au survol : vers la gauche au lieu de la droite. */
+html[dir="rtl"] .group:hover :is(.group-hover\:translate-x-1, .group-hover\:translate-x-2, .group-hover\:translate-x-3),
+html[dir="rtl"] .hover\:translate-x-1:hover { --tw-translate-x: calc(var(--op-nudge, 0.25rem) * -1); }
+html[dir="rtl"] .group:hover .group-hover\:translate-x-2 { --op-nudge: 0.5rem; }
+html[dir="rtl"] .group:hover .group-hover\:translate-x-3 { --op-nudge: 0.75rem; }
+html[dir="rtl"] .group:hover .group-hover\:-translate-x-1 { --tw-translate-x: 0.25rem; }
+
+/* Le bandeau défilant tourne dans l'autre sens. */
+html[dir="rtl"] .op-marquee { animation-name: op-marquee-rtl; }
+@keyframes op-marquee-rtl { from { transform: translateX(0); } to { transform: translateX(50%); } }
+
+
+/* Numéros de téléphone et adresses e-mail : toujours lus de gauche à droite. */
+html[dir="rtl"] :is(a[href^="tel:"], a[href^="mailto:"]) { direction: ltr; unicode-bidi: isolate; }

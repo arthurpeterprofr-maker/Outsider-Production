@@ -4,7 +4,7 @@ export const LABELS_EN = {
   bio: "Biography", role: "Role", name: "Name", items: "Items", columns: "Columns", quote: "Quote",
   tail: "Closing sentences", note: "Text", values: "Values", intro: "Introduction", synopsis: "Synopsis",
   festivals: "Festivals", year: "Year", director: "Director", poster: "Poster", netflix: "Netflix link",
-  type: "Type", fr: "French", en: "English", img: "Photo", image: "Image", email: "Email", phone: "Phone",
+  type: "Type", fr: "French", en: "English", ar: "Arabic", img: "Photo", image: "Image", email: "Email", phone: "Phone",
   instagram: "Instagram link", linkedin: "LinkedIn link", client: "Client", nav: "Menu", hero: "Home",
   about: "About", founders: "Founders", films: "Cinema", commercials: "Commercials", press: "Selections & press",
   manifesto: "Manifesto (Wild & Free)", vision: "Vision", expertise: "What we do", contact: "Contact",
@@ -30,7 +30,7 @@ export const LABELS_EN = {
 };
 
 export const TABS_EN = {
-  fr: "French texts", en: "English texts", homeSections: "Home page order", films: "Cinema", commercials: "Commercials",
+  fr: "French texts", en: "English texts", ar: "Arabic texts", homeSections: "Home page order", films: "Cinema", commercials: "Commercials",
   artists: "Artists", artistFilters: "Artist filters", aiStudioMedia: "AI Studio — videos", voiceRoomMedia: "Voice Room — videos",
   people: "Founders", laurels: "Laurels", contact: "Contact details", media: "Site images",
 };

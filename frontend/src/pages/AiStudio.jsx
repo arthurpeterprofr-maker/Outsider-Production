@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { useLang } from "../lib/i18n";
+import { useLang, pick } from "../lib/i18n";
 import { PageShell, PageHero, PageCta, usePageTitle } from "../components/PageParts";
 import { VideoTile } from "../components/VideoTile";
 import { InlineVideo } from "../components/InlineVideo";
@@ -39,11 +39,11 @@ const Works = ({ works, s, lang }) => (
     <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2">
       {works.map((w, i) => (
         <Reveal key={i} delay={(i % 2) * 0.1} className={i === 0 ? "md:col-span-2" : ""}>
-          <VideoTile image={w.image} video={w.video} title={w.title?.[lang]} watch={s.watch} testId={`ai-work-${i}`}
+          <VideoTile image={w.image} video={w.video} title={pick(w.title, lang)} watch={s.watch} testId={`ai-work-${i}`}
             className={i === 0 ? "aspect-video lg:aspect-[21/9]" : "aspect-[4/3]"}>
-            <span className="absolute bottom-0 left-0 p-5 sm:p-8">
-              <span className="block font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-300">{w.category?.[lang]}</span>
-              <span className="mt-2 block font-display text-2xl text-white sm:text-4xl">{w.title?.[lang]}</span>
+            <span className="absolute bottom-0 start-0 p-5 sm:p-8">
+              <span className="block font-mono text-[10px] uppercase tracking-[0.25em] text-zinc-300">{pick(w.category, lang)}</span>
+              <span className="mt-2 block font-display text-2xl text-white sm:text-4xl">{pick(w.title, lang)}</span>
             </span>
           </VideoTile>
         </Reveal>

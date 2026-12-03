@@ -10,11 +10,13 @@ import ArtistDetail from "./pages/ArtistDetail";
 import AiStudio from "./pages/AiStudio";
 import VoiceRoom from "./pages/VoiceRoom";
 import Catalogue from "./pages/Catalogue";
+import { ThemeClass } from "./lib/theme";
 
 function App() {
   return (
     <LangProvider>
       <BrowserRouter>
+        <ThemeClass />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/admin" element={<Admin />} />

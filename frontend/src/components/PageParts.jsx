@@ -20,7 +20,7 @@ export const PageHero = ({ cover, label, title, sub, watch, testId }) => {
   const [open, setOpen] = useState(false);
   const media = toPlayable(asset(cover?.video));
   return (
-    <section className="relative flex min-h-[100svh] items-end overflow-hidden" data-testid={testId}>
+    <section className="relative flex min-h-[100svh] items-end overflow-hidden" data-dark data-testid={testId}>
       <motion.div className="absolute inset-0" initial={{ scale: 1.12 }} animate={{ scale: 1 }} transition={{ duration: 2.4, ease: EASE }}>
         <LoopMedia image={cover?.image} video={cover?.video} />
       </motion.div>

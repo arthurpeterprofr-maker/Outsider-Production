@@ -10,7 +10,7 @@ export const Manifesto = () => {
   const scale = useTransform(scrollYProgress, [0, 1], [1.1, 1]);
 
   return (
-    <section id="dna" ref={ref} className="relative overflow-hidden bg-black py-24 sm:py-40" data-testid="manifesto-section">
+    <section id="dna" ref={ref} className="relative overflow-hidden bg-black py-24 sm:py-40" data-dark data-testid="manifesto-section">
       <motion.img style={{ scale }} src={asset(site.media?.manifesto)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
       <div className="absolute inset-0 bg-gradient-to-b from-[#050505] via-black/40 to-[#050505]" />
       <div className="op-grain" />

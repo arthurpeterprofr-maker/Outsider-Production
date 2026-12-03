@@ -1,199 +1,121 @@
-# Guide de déploiement — Outsiders Production sur Google Cloud
+# Mise en ligne sur Google Cloud — Outsiders Production
 
-Ce guide met en ligne le site sur votre projet Google Cloud **Outsider-Production**.
-Comptez environ 1 h la première fois. Aucune connaissance avancée n'est nécessaire : il suffit de copier-coller les commandes.
+Le site tourne sur **Google Cloud Run**, dans le projet Google Cloud de la cliente.
+Tout le déploiement est fait par un seul script, `deploy_gcp.sh`, lancé depuis **Cloud Shell**.
+
+- Adresse du site : **https://www.outsiders-production.ma** (avec un tiret)
+- Domaine acheté chez **Genious** ; seul le DNS pointe vers Google.
+- Adresse de contact unique : `outsiderswho@gmail.com` (identifiant admin, réception des messages, email affiché sur le site).
+  Il n'y a **pas encore de boîte mail** sur le domaine `outsiders-production.ma`.
 
 ## Architecture
 
 ```
-Visiteur ──► outsiders-web (Cloud Run : site + proxy /api) ──► outsiders-api (Cloud Run : FastAPI)
-                                                              ├──► MongoDB Atlas (données, images importées)
-                                                              └──► Resend (emails)
+Visiteur ──► outsiders-web     (Cloud Run : site + relais /api) ──► outsiders-api (Cloud Run : FastAPI)
+Visiteur ──► outsiders-web-v2  (même site, version claire)       ──┘    ├──► MongoDB Atlas (contenu, messages, comptes)
+                                                                         ├──► Cloud Storage (vidéos importées)
+                                                                         └──► Resend (emails)
 ```
 
-Le site et l'API sont servis depuis **la même adresse** (le conteneur `outsiders-web` relaie `/api` vers l'API).
-C'est indispensable pour que la connexion à l'espace admin fonctionne sur tous les navigateurs, Safari compris.
+Le site et l'API sont servis depuis la même adresse (le conteneur web relaie `/api` vers l'API),
+ce qui permet à la connexion admin de fonctionner partout, Safari compris.
 
----
+## Mettre à jour le site (cas courant)
 
-## Étape 0 — Ce qu'il vous faut
-
-| Élément | Où | Coût |
-|---|---|---|
-| Projet Google Cloud avec la facturation activée | https://console.cloud.google.com | Cloud Run a un palier gratuit, ce qui suffit souvent pour un site vitrine |
-| Google Cloud CLI (`gcloud`) installé | https://cloud.google.com/sdk/docs/install | gratuit |
-| Le code sur GitHub | Emergent → bouton **Save** → **Save to GitHub** | — |
-| Un compte MongoDB Atlas | https://www.mongodb.com/cloud/atlas/register | offre M0 gratuite |
-| Un compte Resend (emails) | https://resend.com | gratuit jusqu'à 3 000 emails/mois |
-| L'accès DNS du domaine `outsidersproduction.ma` | chez votre registraire | — |
-
-Récupérez l'**ID** de votre projet (différent du nom) : Console Google Cloud → sélecteur de projet → colonne « ID ».
-Dans la suite, remplacez `VOTRE_ID_PROJET` par cet ID.
-
----
-
-## Étape 1 — Récupérer le code
+Dans Cloud Shell (https://shell.cloud.google.com) :
 
 ```bash
-git clone https://github.com/VOTRE_COMPTE/VOTRE_DEPOT.git outsiders
-cd outsiders
+cd ~/outsiders && git pull && bash deploy_gcp.sh
 ```
 
-Les fichiers utiles au déploiement sont déjà prêts :
-- `backend/Dockerfile`, `backend/.env.example`
-- `frontend/Dockerfile`, `frontend/nginx.conf.template`
+Le script redéploie l'API, puis le site, puis la version claire `outsiders-web-v2` si elle existe.
+Les secrets et réglages déjà en place sont conservés. Comptez 5 à 10 minutes.
 
----
+## Première installation
 
-## Étape 2 — Base de données MongoDB Atlas
+### 1. Ce qu'il faut avant
 
-1. Créez un cluster **M0 (gratuit)**, de préférence dans une région européenne (par exemple Paris ou Francfort).
-2. **Database Access** → *Add New Database User* : choisissez un nom et un mot de passe (sans caractères spéciaux, c'est plus simple).
-3. **Network Access** → *Add IP Address* → `0.0.0.0/0`. Cloud Run n'a pas d'adresse IP fixe, et la base reste protégée par le mot de passe.
-4. **Connect** → *Drivers* → copiez l'adresse, qui ressemble à
-   `mongodb+srv://UTILISATEUR:MOT_DE_PASSE@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority`
+| Élément | Où |
+|---|---|
+| Projet Google Cloud avec facturation activée | https://console.cloud.google.com |
+| Base MongoDB Atlas (offre M0 gratuite) | https://www.mongodb.com/cloud/atlas/register |
+| Compte Resend (emails) | https://resend.com |
+| Accès DNS du domaine `outsiders-production.ma` | espace client Genious |
 
----
+**MongoDB Atlas** : créer un cluster M0 en Europe, un utilisateur (Database Access), autoriser `0.0.0.0/0`
+(Network Access, Cloud Run n'a pas d'IP fixe), puis copier l'adresse `mongodb+srv://…` (Connect → Drivers).
 
-## Étape 3 — Emails avec Resend
+**Resend** : Domains → Add Domain → `outsiders-production.ma`, ajouter chez Genious les enregistrements DNS
+indiqués (SPF, DKIM) jusqu'au statut *Verified*, puis créer une clé API (*Sending access*).
+Tant que le domaine n'est pas vérifié, les emails (notification de message, mot de passe oublié) ne partent pas ;
+les messages restent visibles dans l'admin.
 
-1. **Domains** → *Add Domain* → `outsidersproduction.ma`. Ajoutez chez votre registraire les enregistrements DNS indiqués (SPF, DKIM), puis attendez que le statut passe à **Verified**.
-2. **API Keys** → *Create API Key* avec la permission **Sending access**. Copiez la clé (`re_...`) : elle ne sera plus affichée ensuite.
-3. Pour recevoir les messages du formulaire, la boîte `hello@outsidersproduction.ma` doit exister (Google Workspace, Zoho, ou la messagerie de votre hébergeur).
-
----
-
-## Étape 4 — Préparer Google Cloud
+### 2. Lancer le script
 
 ```bash
-gcloud auth login
-gcloud config set project VOTRE_ID_PROJET
-gcloud config set run/region europe-west1
-
-gcloud services enable run.googleapis.com cloudbuild.googleapis.com \
-  artifactregistry.googleapis.com secretmanager.googleapis.com
+git clone https://github.com/arthurpeterprofr-maker/Outsider-Production.git ~/outsiders
+cd ~/outsiders && bash deploy_gcp.sh
 ```
 
-### Enregistrer les secrets
-Les secrets ne sont jamais écrits dans le code.
+Les réglages sont en haut du script (`SITE_URL`, `ADMIN_EMAIL`, `CONTACT_EMAIL`, `EMAIL_FROM`).
+Au premier lancement, il demande l'ID du projet puis les secrets, qui sont rangés dans Secret Manager
+et ne sont plus redemandés ensuite :
+
+| Secret | Contenu |
+|---|---|
+| `MONGO_URL` | adresse MongoDB Atlas |
+| `JWT_SECRET` | généré automatiquement |
+| `ADMIN_PASSWORD` | mot de passe admin initial (à changer ensuite depuis l'admin) |
+| `RESEND_API_KEY` | clé Resend `re_…` |
+
+Il crée aussi le bucket privé `<ID projet>-outsiders-videos` pour les vidéos importées depuis l'admin.
+
+### 3. Brancher le domaine
 
 ```bash
-printf '%s' 'mongodb+srv://UTILISATEUR:MOT_DE_PASSE@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority' | gcloud secrets create MONGO_URL --data-file=-
-printf '%s' "$(openssl rand -hex 32)" | gcloud secrets create JWT_SECRET --data-file=-
-printf '%s' 'UnMotDePasseAdminFort2026!' | gcloud secrets create ADMIN_PASSWORD --data-file=-
-printf '%s' 're_votre_cle_resend' | gcloud secrets create RESEND_API_KEY --data-file=-
+gcloud beta run domain-mappings create --service outsiders-web --domain www.outsiders-production.ma
+gcloud beta run domain-mappings describe --domain www.outsiders-production.ma
 ```
 
-Autorisez Cloud Run à lire ces secrets :
+Ajouter chez Genious l'enregistrement indiqué (en général `CNAME www → ghs.googlehosted.com.`).
+Le certificat HTTPS arrive en 15 minutes à quelques heures. Google peut demander de valider le domaine (Search Console).
+Prévoir aussi une redirection de `outsiders-production.ma` vers `www.` chez Genious.
+
+### 4. Version claire (V2), optionnelle
+
+La version claire est le même site, servi par un second service dont l'adresse contient `v2`.
+Pour la créer la première fois, après un premier `deploy_gcp.sh` :
 
 ```bash
-PROJECT_NUMBER=$(gcloud projects describe VOTRE_ID_PROJET --format='value(projectNumber)')
-for s in MONGO_URL JWT_SECRET ADMIN_PASSWORD RESEND_API_KEY; do
-  gcloud secrets add-iam-policy-binding $s \
-    --member="serviceAccount:${PROJECT_NUMBER}-compute@developer.gserviceaccount.com" \
-    --role="roles/secretmanager.secretAccessor"
-done
+API_URL=$(gcloud run services describe outsiders-api --format='value(status.url)')
+WEB_IMAGE=$(gcloud run services describe outsiders-web --format='value(spec.template.spec.containers[0].image)')
+gcloud run deploy outsiders-web-v2 --image "$WEB_IMAGE" --allow-unauthenticated --memory 256Mi --set-env-vars "BACKEND_URL=${API_URL}"
 ```
 
----
+Ensuite, `deploy_gcp.sh` la met à jour automatiquement. Sur n'importe quelle adresse, `?v2` affiche la version claire
+et `?v1` la version sombre.
 
-## Étape 5 — Déployer l'API (backend)
+## Vérifications après une mise en ligne
 
-```bash
-gcloud run deploy outsiders-api \
-  --source backend \
-  --allow-unauthenticated \
-  --memory 512Mi \
-  --set-env-vars "DB_NAME=outsiders,ADMIN_EMAIL=admin@outsidersproduction.ma,EMAIL_PROVIDER=resend,EMAIL_FROM_NAME=Outsiders Production,EMAIL_FROM=Outsiders Production <no-reply@outsidersproduction.ma>,CONTACT_NOTIFY_EMAIL=hello@outsidersproduction.ma,CORS_ORIGINS=https://www.outsidersproduction.ma,FRONTEND_URL=https://www.outsidersproduction.ma" \
-  --set-secrets "MONGO_URL=MONGO_URL:latest,JWT_SECRET=JWT_SECRET:latest,ADMIN_PASSWORD=ADMIN_PASSWORD:latest,RESEND_API_KEY=RESEND_API_KEY:latest"
-```
+1. Ouvrir le site, changer de langue (FR/EN), parcourir les pages.
+2. `/admin` : se connecter avec `outsiderswho@gmail.com`.
+3. Envoyer un message depuis le formulaire de contact : il doit apparaître dans **Messages**.
+4. Coller le lien du site dans WhatsApp : l'aperçu (image `og-image.jpg`, titre, description) doit s'afficher.
+   WhatsApp et LinkedIn gardent l'ancien aperçu en cache quelque temps ; LinkedIn se rafraîchit avec
+   https://www.linkedin.com/post-inspector/.
 
-À la fin, notez l'adresse affichée, par exemple `https://outsiders-api-abc123-ew.a.run.app`.
-Vérifiez qu'elle répond : `https://outsiders-api-…run.app/api/` doit renvoyer `{"message":"Outsiders Production API"}`.
+## Commandes utiles
 
-> Au premier démarrage, le compte admin est créé automatiquement avec `ADMIN_EMAIL` et le secret `ADMIN_PASSWORD`.
-> Les démarrages suivants ne le modifient plus : changez ensuite le mot de passe depuis l'espace admin.
-
----
-
-## Étape 6 — Déployer le site (frontend)
-
-Remplacez l'adresse par celle notée à l'étape 5, **sans `/` à la fin** :
-
-```bash
-gcloud run deploy outsiders-web \
-  --source frontend \
-  --allow-unauthenticated \
-  --memory 256Mi \
-  --set-env-vars "BACKEND_URL=https://outsiders-api-abc123-ew.a.run.app"
-```
-
-Ouvrez l'adresse `https://outsiders-web-…run.app` : le site doit s'afficher.
-Tant que le domaine n'est pas branché (étape 7), le lien « Mot de passe oublié » pointera déjà vers `www.outsidersproduction.ma`.
-
----
-
-## Étape 7 — Brancher le domaine
-
-```bash
-gcloud beta run domain-mappings create --service outsiders-web --domain www.outsidersproduction.ma
-gcloud beta run domain-mappings describe --domain www.outsidersproduction.ma
-```
-
-Ajoutez chez votre registraire l'enregistrement DNS indiqué (en général un `CNAME www → ghs.googlehosted.com.`).
-Le certificat HTTPS est créé automatiquement en 15 minutes à quelques heures.
-Validez d'abord la propriété du domaine si Google la demande (Search Console).
-
-Si vous utilisez une autre adresse que `https://www.outsidersproduction.ma`, mettez à jour l'API :
-
-```bash
-gcloud run services update outsiders-api \
-  --update-env-vars "FRONTEND_URL=https://VOTRE_ADRESSE,CORS_ORIGINS=https://VOTRE_ADRESSE"
-```
-
----
-
-## Étape 8 — Vérifications
-
-1. Ouvrez le site, changez de langue (FR/EN) et faites défiler toutes les sections.
-2. Allez sur `/admin` et connectez-vous avec `admin@outsidersproduction.ma` et le mot de passe du secret `ADMIN_PASSWORD`.
-3. Ouvrez l'onglet **Mot de passe** et choisissez un nouveau mot de passe.
-4. Envoyez un message depuis le formulaire de contact : il doit apparaître dans **Messages**, et un email doit arriver sur `hello@`.
-5. Testez **Mot de passe oublié** sur la page de connexion.
-6. Créez le compte éditeur de votre client dans **Comptes éditeurs**.
-
----
-
-## Le contenu modifié dans Emergent
-
-Les textes de départ sont dans le code (`frontend/src/lib/content.js`) et s'affichent tout de suite.
-En revanche, **les modifications faites dans l'admin de la version Emergent ne sont pas transférées** : contenu, images importées, messages et comptes sont stockés dans la base d'Emergent.
-Refaites ces modifications dans l'admin de la nouvelle version, ou demandez un export/import du contenu.
-
----
-
-## Mettre à jour le site
-
-Après une modification du code (nouveau push sur GitHub, puis `git pull`) :
-
-```bash
-gcloud run deploy outsiders-api --source backend
-gcloud run deploy outsiders-web --source frontend
-```
-
-Les variables et secrets déjà configurés sont conservés.
-
-## Pour aller plus loin
-- **Démarrage à froid** : sans visite pendant un moment, le premier chargement peut prendre 2 à 3 secondes. Pour l'éviter, ajoutez `--min-instances 1` (payant, quelques euros par mois).
-- **Logs** : `gcloud run services logs read outsiders-api --limit 50`
-- **Changer un secret** : `printf '%s' 'nouvelle_valeur' | gcloud secrets versions add RESEND_API_KEY --data-file=-`, puis redéployez l'API.
+- Journaux de l'API : `gcloud run services logs read outsiders-api --limit 50`
+- Changer un secret : `printf '%s' 'nouvelle_valeur' | gcloud secrets versions add RESEND_API_KEY --data-file=-`, puis relancer `deploy_gcp.sh`.
+- Éviter le démarrage à froid (2 à 3 s au premier chargement) : `gcloud run services update outsiders-web --min-instances 1` (payant).
 
 ## Dépannage
 
 | Problème | Cause probable | Solution |
 |---|---|---|
-| Erreur 502 sur `/api` | `BACKEND_URL` incorrect | Vérifiez l'adresse (https, sans `/` final), puis redéployez `outsiders-web` |
-| Connexion admin qui « ne tient pas » | Le site est ouvert via l'adresse de l'API | Utilisez toujours l'adresse `outsiders-web` ou votre domaine |
-| Aucun email reçu | Domaine non vérifié sur Resend, ou boîte `hello@` inexistante | Vérifiez le statut du domaine sur Resend et lisez les logs de l'API |
-| L'API ne démarre pas | Secret manquant ou adresse MongoDB incorrecte | `gcloud run services logs read outsiders-api` |
-| Image refusée à l'import | Fichier de plus de 6 Mo ou qui n'est pas une image | Compressez l'image (JPEG, moins de 6 Mo) |
+| Erreur 502 sur `/api` | `BACKEND_URL` incorrect | Relancer `deploy_gcp.sh` |
+| Connexion admin qui « ne tient pas » | Site ouvert via l'adresse de l'API | Utiliser l'adresse `outsiders-web` ou le domaine |
+| Aucun email reçu | Domaine non vérifié dans Resend | Vérifier le statut sur Resend, lire les journaux de l'API |
+| L'API ne démarre pas | Secret manquant ou adresse MongoDB fausse | Lire les journaux de l'API |
+| Image refusée à l'import | Fichier de plus de 6 Mo | Compresser l'image (JPEG) |

@@ -16,6 +16,8 @@ export const LABELS = {
   tail: "Phrases finales", note: "Texte", values: "Valeurs", intro: "Introduction", synopsis: "Synopsis",
   festivals: "Festivals", year: "Année", director: "Réalisation", poster: "Affiche", netflix: "Lien Netflix",
   type: "Type", fr: "Français", en: "Anglais", img: "Photo", image: "Image", email: "Email", phone: "Téléphone",
+  whatsapp: "Numéro WhatsApp (avec l'indicatif, ex. +212 6 12 34 56 78 ; laisser vide pour masquer le bouton WhatsApp)",
+  whatsappButton: "Texte du bouton WhatsApp", whatsappMessage: "Message pré-rempli dans WhatsApp",
   instagram: "Lien Instagram", linkedin: "Lien LinkedIn", client: "Client", nav: "Menu", hero: "Accueil",
   about: "À propos", founders: "Fondateurs", films: "Cinéma", commercials: "Publicités", press: "Sélections & presse",
   manifesto: "Manifeste (Wild & Free)", vision: "Vision", expertise: "Ce que nous faisons", contact: "Contact",

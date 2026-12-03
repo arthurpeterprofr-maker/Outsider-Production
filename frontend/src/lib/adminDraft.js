@@ -35,4 +35,5 @@ export const fillTechnicalIds = (draft) => {
 };
 
 // "[Campagne 02]" style placeholders left from the template.
-export const isPlaceholder = (v) => typeof v === "string" && /^\s*\[[^\]]*\]\s*$/.test(v);
+// Also the template phone number "+212 522 00 00 00".
+export const isPlaceholder = (v) => typeof v === "string" && (/^\s*\[[^\]]*\]\s*$/.test(v) || /^\s*\+212 522 00 00 00\s*$/.test(v));

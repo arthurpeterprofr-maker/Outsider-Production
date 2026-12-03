@@ -72,6 +72,13 @@ gcloud run deploy outsiders-web \
   --set-env-vars "BACKEND_URL=${API_URL}"
 
 WEB_URL=$(gcloud run services describe outsiders-web --format='value(status.url)')
+
+# Version claire (V2) : si le service outsiders-web-v2 existe, il reçoit la même image (pas de seconde construction).
+if gcloud run services describe outsiders-web-v2 >/dev/null 2>&1; then
+  WEB_IMAGE=$(gcloud run services describe outsiders-web --format='value(spec.template.spec.containers[0].image)')
+  gcloud run deploy outsiders-web-v2 --image "$WEB_IMAGE" --allow-unauthenticated --memory 256Mi --set-env-vars "BACKEND_URL=${API_URL}"
+  echo "Version claire (V2) : $(gcloud run services describe outsiders-web-v2 --format='value(status.url)')"
+fi
 echo ""
 echo "Site en ligne : $WEB_URL"
 echo "Admin : $WEB_URL/admin  (identifiant : $ADMIN_EMAIL)"

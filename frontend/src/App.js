@@ -11,6 +11,7 @@ import AiStudio from "./pages/AiStudio";
 import VoiceRoom from "./pages/VoiceRoom";
 import Catalogue from "./pages/Catalogue";
 import { ThemeClass } from "./lib/theme";
+import { WhatsAppFloat } from "./components/WhatsApp";
 
 function App() {
   return (
@@ -28,6 +29,7 @@ function App() {
           <Route path="/cinema" element={<Catalogue key="films" kind="films" />} />
           <Route path="/publicites" element={<Catalogue key="ads" kind="ads" />} />
         </Routes>
+        <WhatsAppFloat />
       </BrowserRouter>
       <Toaster theme="dark" position="bottom-right" />
     </LangProvider>

@@ -3,14 +3,21 @@ import { PageShell, PageCta, usePageTitle } from "../components/PageParts";
 import { SectionHead } from "../components/Films";
 import { FilmGrid } from "../components/FilmGrid";
 import { AdGrid } from "../components/AdGrid";
+import { ComingSoon, realFilms } from "../components/ComingSoon";
 
 // Full catalogue page for films ("cinema") or commercials ("ads"), with filters.
 export default function Catalogue({ kind }) {
   const { t, site } = useLang();
   const isFilms = kind === "films";
   const s = isFilms ? t.films : t.commercials;
-  const items = Array.isArray(isFilms ? site.films : site.commercials) ? (isFilms ? site.films : site.commercials) : [];
+  const items = isFilms ? realFilms(site.films) : Array.isArray(site.commercials) ? site.commercials : [];
   usePageTitle(s.label);
+  if (isFilms && !items.length) return (
+    <PageShell testId="cinema-page">
+      <section className="mx-auto max-w-[1500px] px-5 pb-10 pt-32 sm:px-10 sm:pt-40"><ComingSoon page /></section>
+      <PageCta label={t.films.moreCta} testId="cinema-cta" />
+    </PageShell>
+  );
   return (
     <PageShell testId={isFilms ? "cinema-page" : "commercials-page"}>
       <section className="mx-auto max-w-[1500px] px-5 pb-10 pt-36 sm:px-10 sm:pt-44">

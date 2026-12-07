@@ -58,6 +58,7 @@ export const content = {
       sortNew: "Plus récents",
       sortOld: "Plus anciens",
       trailer: "Bande-annonce",
+      comingSoon: { label: "Prochainement", title: "Bientôt sur nos écrans", text: "Nos prochains films sont en cours d'écriture, de tournage et de montage. Les lumières vont bientôt s'éteindre : la séance commence très vite." },
     },
     commercials: {
       label: "Publicités",
@@ -228,6 +229,7 @@ export const content = {
       sortNew: "Newest",
       sortOld: "Oldest",
       trailer: "Trailer",
+      comingSoon: { label: "Coming soon", title: "Coming soon to a screen near you", text: "Our next films are being written, shot and edited. The lights are about to go down: the show starts very soon." },
     },
     commercials: {
       label: "Commercials",
@@ -398,6 +400,7 @@ export const content = {
       sortNew: "الأحدث",
       sortOld: "الأقدم",
       trailer: "الإعلان الترويجي",
+      comingSoon: { label: "قريبًا", title: "قريبًا على شاشاتنا", text: "أفلامنا القادمة قيد الكتابة والتصوير والمونتاج. ستنطفئ الأضواء قريبًا، والعرض على وشك أن يبدأ." },
     },
     commercials: {
       label: "الإعلانات",

@@ -20,6 +20,7 @@ export const LABELS_EN = {
   lead: "Tagline", servicesLabel: "« What we create » title", services: "Services", worksLabel: "Selection title", watch: "Video button", cta: "Call to action (to contact)",
   featured: "Featured collaboration", creditsLabel: "Credits heading", credits: "Credits", capsules: "Capsules",
   cover: "Opening video (full screen)", works: "Projects", category: "Category",
+  comingSoon: "« Coming soon » message (shown while no film is online; disappears by itself with the first film)",
   trailer: "Trailer (YouTube, Vimeo or .mp4 link — played in the film sheet)",
   partners: "Partners", url: "Website (optional)", partnersLabel: "Partners title", logo: "Logo (transparent PNG, ideally white; without logo the name is shown)",
   discover: "« Discover » banners (home)",

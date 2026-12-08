@@ -5,10 +5,12 @@ import { useLang, asset } from "../lib/i18n";
 import { scrollToId } from "../lib/smooth";
 import { MaskLines, EASE } from "./motion";
 import { getIntroDelay } from "../lib/intro";
+import { useFirstSection } from "../lib/sections";
 
 export const Hero = () => {
   const { t, lang, site } = useLang();
   const [D] = useState(getIntroDelay);
+  const firstSection = useFirstSection();
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const imgY = useTransform(scrollYProgress, [0, 1], ["0%", "25%"]);
@@ -70,7 +72,7 @@ export const Hero = () => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: D + 1.8, duration: 1 }}
-        onClick={() => scrollToId("about")}
+        onClick={() => scrollToId(firstSection)}
         className="group absolute bottom-8 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-3 text-zinc-300"
         data-testid="hero-scroll-btn"
       >

@@ -9,6 +9,9 @@ import { VideoField } from "./VideoField";
 import { useDraft, isPlaceholder } from "../../lib/adminDraft";
 import { filmItems, commercialItems } from "../../lib/content";
 
+// Shape of one artist video: the template used when the list is empty (new artist, or every video deleted).
+const ARTIST_VIDEO = { title: "", image: "", link: "" };
+
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 export const LABELS = {
@@ -37,17 +40,18 @@ export const LABELS = {
   trailer: "Bande-annonce (lien YouTube, Vimeo ou .mp4 — lue dans la fiche du film)",
   partners: "Partenaires", url: "Site web (optionnel)", partnersLabel: "Titre des partenaires", logo: "Logo (PNG transparent, idéalement blanc ; sans logo, le nom s'affiche)",
   discover: "Bandeaux « À découvrir » (accueil)",
-  showFilms: "Afficher l'onglet Film", showPhotos: "Afficher l'onglet Photo", videos: "Films (vidéos)",
+  showFilms: "Afficher l'onglet Film", showPhotos: "Afficher l'onglet Photo", videos: "Vidéos (films, clips, pubs…)",
   presentation: "Vidéo de présentation (sous le texte d'intro)", presentationLabel: "Titre de la vidéo de présentation",
-  video: "Vidéo (lien YouTube, Vimeo ou .mp4 — aperçu muet en boucle, plein écran au clic)", photos: "Photos", film: "Film", link: "Lien vidéo (YouTube, Vimeo ou fichier .mp4 — lu sur le site ; Netflix s'ouvre dans un nouvel onglet)", key: "Clé", route: "Page (ne pas modifier)",
+  video: "Vidéo (lien YouTube, Vimeo ou .mp4 — aperçu muet en boucle, plein écran au clic)", photos: "Photos", film: "Film", link: "Vidéo (choisir un fichier sur l'ordinateur, ou coller un lien YouTube, Vimeo ou .mp4 ; un lien Netflix s'ouvre dans un nouvel onglet)",
+  videoThumb: "Vignette (facultative : sans vignette, l'image de la vidéo est utilisée)", key: "Clé", route: "Page (ne pas modifier)",
 };
 // Wording of the « add » button of each list.
 const ADD_LABELS = {
   fr: { films: "Ajouter un film", commercials: "Ajouter une publicité", artists: "Ajouter un artiste", people: "Ajouter une personne", laurels: "Ajouter un laurier",
-    works: "Ajouter un projet", capsules: "Ajouter une capsule", partners: "Ajouter un partenaire", photos: "Ajouter une photo", videos: "Ajouter un film",
+    works: "Ajouter un projet", capsules: "Ajouter une capsule", partners: "Ajouter un partenaire", photos: "Ajouter une photo", videos: "Ajouter une vidéo",
     festivals: "Ajouter une sélection", quotes: "Ajouter une citation", items: "Ajouter une ligne", columns: "Ajouter une colonne" },
   en: { films: "Add a film", commercials: "Add a commercial", artists: "Add an artist", people: "Add a person", laurels: "Add a laurel",
-    works: "Add a project", capsules: "Add a capsule", partners: "Add a partner", photos: "Add a photo", videos: "Add a film",
+    works: "Add a project", capsules: "Add a capsule", partners: "Add a partner", photos: "Add a photo", videos: "Add a video",
     festivals: "Add a selection", quotes: "Add a quote", items: "Add a line", columns: "Add a column" },
 };
 const thumbOf = (v) => (v && typeof v === "object" ? v.poster || v.image || v.img || v.logo || (Array.isArray(v.photos) ? v.photos[0] : "") || "" : "");
@@ -59,8 +63,9 @@ const IMAGE_KEYS = ["img", "image", "poster", "hero", "about", "manifesto", "log
 const VIDEO_KEYS = ["video", "trailer"];
 // Video fields found by their place rather than their name: an artist's film link and a commercial's video
 // (stored under « netflix » for history; it plays on the site, so it gets the same upload button as a trailer).
-const VIDEO_PATHS = [/^artists\.\d+\.videos\.\d+\.link$/, /^commercials\.\d+\.netflix$/];
+const VIDEO_PATHS = [/^artists\.\d+\.videos\.\d+(\.link)?$/, /^commercials\.\d+\.netflix$/];
 const isAdVideo = (path) => /^commercials\.\d+\.netflix$/.test(path);
+const isArtistVideoThumb = (path) => /^artists\.\d+\.videos\.\d+\.image$/.test(path);
 // Technical fields filled automatically: hidden from the client.
 const HIDDEN_KEYS = ["id", "route", "slug", "key"];
 // Lists whose items must stay as they are (the site menu is tied to the pages).
@@ -112,7 +117,7 @@ const TagsField = ({ value, onChange, path }) => {
   );
 };
 
-const EMPTY_MODELS = { films: filmItems, commercials: commercialItems };
+const EMPTY_MODELS = { films: filmItems, commercials: commercialItems, videos: [ARTIST_VIDEO] };
 const blank = (v) => {
   if (typeof v === "string") return "";
   if (Array.isArray(v)) return [];
@@ -229,7 +234,7 @@ export const FieldEditor = ({ k, value, onChange, path, depth = 0, defaultOpen =
     const long = LONG_KEYS.includes(key) || value.length > 90 || LONG_KEYS.some((l) => path.includes(`${l}.`));
     return (
       <label className="block">
-        <Label value={value}>{label || (isAdVideo(path) ? labelOf("adVideo", lang) : labelOf(k, lang))}</Label>
+        <Label value={value}>{label || (isAdVideo(path) ? labelOf("adVideo", lang) : isArtistVideoThumb(path) ? labelOf("videoThumb", lang) : labelOf(k, lang))}</Label>
         <div className="mt-2">
           {IMAGE_KEYS.includes(key) || /\.photos\.\d+$/.test(path) ? <ImageField value={value} onChange={onChange} path={path} />
             : VIDEO_KEYS.includes(key) || VIDEO_PATHS.some((re) => re.test(path)) ? <VideoField value={value} onChange={onChange} path={path} />

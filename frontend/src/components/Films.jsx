@@ -4,6 +4,7 @@ import { useLang } from "../lib/i18n";
 import { MaskLines, Reveal, Label } from "./motion";
 import { FilmGrid } from "./FilmGrid";
 import { useStrip, StripArrows } from "./Strip";
+import { ComingSoon, realFilms } from "./ComingSoon";
 
 export const HOME_LIMIT = 6;
 
@@ -53,8 +54,14 @@ export const HomeStrip = ({ id, label, title, italic, to, viewAll, count, testId
 
 export const Films = () => {
   const { t, site } = useLang();
-  const films = Array.isArray(site.films) ? site.films : [];
+  const films = realFilms(site.films);
   const f = t.films;
+  // No film entered yet: « coming soon » screen instead of the list (disappears by itself with the first film).
+  if (!films.length) return (
+    <section id="films" className="relative border-t border-white/10 bg-[#050505] py-20 sm:py-24" data-testid="films-section">
+      <div className="mx-auto max-w-[1500px] px-5 sm:px-10"><ComingSoon /></div>
+    </section>
+  );
   return (
     <HomeStrip id="films" testId="films-section" label={f.label} title={(f.title || []).join(" ")} italic to="/cinema"
       viewAll={f.viewAll} count={films.length > HOME_LIMIT ? films.length : 0}>

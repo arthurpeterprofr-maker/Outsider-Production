@@ -248,3 +248,43 @@ html.theme-light footer [data-testid="footer-logo"] { filter: invert(1); }
 html.theme-light .op-wa-float { background: var(--ink); border-color: var(--ink); color: var(--paper); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); }
 html.theme-light .op-wa-float:hover { background: #25d366; border-color: #25d366; color: #fff; }
 @media (min-width: 640px) { .op-wa-float { right: 28px; bottom: 28px; } }
+
+/* ===== Cinéma « bientôt » : écran de cinéma (perforations de pellicule, faisceau du projecteur, amorce 5-4-3-2-1) ===== */
+.op-screen { --cs-accent: #ffffff; isolation: isolate; }
+html.theme-light .op-screen { --cs-accent: var(--accent); }
+.op-perfs {
+  position: absolute; inset-inline: 0; top: 0; height: 26px; z-index: 1; pointer-events: none;
+  background: #000;
+  background-image: repeating-linear-gradient(90deg, transparent 0 14px, rgba(255, 255, 255, 0.14) 14px 30px, transparent 30px 44px);
+  background-size: 44px 12px; background-position: 0 7px; background-repeat: repeat-x;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.op-perfs-bottom { top: auto; bottom: 0; border-bottom: 0; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.op-beam {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 60% 70% at 75% 50%, rgba(255, 255, 255, 0.09), transparent 70%);
+  animation: op-flicker 4s steps(1) infinite;
+}
+.op-screen::after {
+  content: ""; position: absolute; inset: -50%; z-index: 0; pointer-events: none; opacity: 0.07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: op-grain 0.9s steps(6) infinite;
+}
+@keyframes op-flicker { 0%, 100% { opacity: 1; } 31% { opacity: 0.82; } 33% { opacity: 1; } 67% { opacity: 0.9; } 68% { opacity: 1; } }
+.op-leader { position: relative; flex: none; color: rgba(255, 255, 255, 0.55); border-radius: 50%; overflow: hidden; background: radial-gradient(circle, #1a1a1a, #070707 70%); }
+.op-leader-sweep {
+  position: absolute; inset: 0; border-radius: 50%; opacity: 0.22;
+  background: conic-gradient(from 0deg, var(--cs-accent) 0deg, var(--cs-accent) var(--sweep), transparent var(--sweep));
+  animation: op-sweep 1s linear forwards;
+}
+@property --sweep { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes op-sweep { from { --sweep: 0deg; } to { --sweep: 360deg; } }
+.op-leader-num {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: clamp(5rem, 9vw, 8rem); line-height: 1; color: #fff; font-style: normal;
+  animation: op-num 1s ease-out;
+}
+@keyframes op-num { from { opacity: 0.2; transform: scale(1.08); } 15% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .op-beam, .op-screen::after, .op-leader-sweep, .op-leader-num { animation: none; }
+}

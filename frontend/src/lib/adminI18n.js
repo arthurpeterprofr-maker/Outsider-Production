@@ -45,7 +45,7 @@ const STR = {
     blockNames: { opening: "Ouverture (haut de la page)", pageTexts: "Textes de la page", videos: "Vidéos et projets", contactTexts: "Textes de la section contact", logos: "Logos" },
     blockHints: {
       order: "Changez l'ordre des sections de l'accueil ou masquez-en une.", founders: "Textes en français, anglais et arabe, puis noms et photos.", press: "Textes et citations, puis les lauriers des festivals.",
-      films: "Cliquez sur un film pour le modifier.", commercials: "Cliquez sur une publicité pour la modifier.", artists: "Cliquez sur un artiste pour le modifier.",
+      films: "Cliquez sur un film pour le modifier. Tant qu'il n'y a aucun vrai film (les exemples « Titre du film… » ne comptent pas), le site affiche « Bientôt sur nos écrans ».", commercials: "Cliquez sur une publicité pour la modifier.", artists: "Cliquez sur un artiste pour le modifier.",
       artistFilters: "Les catégories proposées sur la page Artistes.", contact: "Email, téléphone, WhatsApp et réseaux affichés sur le site.", nav: "Les noms des rubriques du menu (l'ordre est fixe).",
     },
     mediaNames: { hero: "Image d'ouverture", about: "Photo de la section À propos", manifesto: "Image de la section ADN", logoMark: "Petit logo (menu)", logoFull: "Grand logo (ouverture et pied de page)" },
@@ -93,7 +93,7 @@ const STR = {
     blockNames: { opening: "Opening (top of the page)", pageTexts: "Page texts", videos: "Videos and projects", contactTexts: "Contact section texts", logos: "Logos" },
     blockHints: {
       order: "Change the order of the home sections or hide one.", founders: "French, English and Arabic texts, then names and photos.", press: "Texts and quotes, then the festival laurels.",
-      films: "Click a film to edit it.", commercials: "Click a commercial to edit it.", artists: "Click an artist to edit them.",
+      films: "Click a film to edit it. As long as there is no real film (the « Titre du film… » samples do not count), the site shows « Coming soon ».", commercials: "Click a commercial to edit it.", artists: "Click an artist to edit them.",
       artistFilters: "The categories offered on the Artists page.", contact: "Email, phone, WhatsApp and social links shown on the site.", nav: "The names of the menu entries (the order is fixed).",
     },
     mediaNames: { hero: "Opening image", about: "About section photo", manifesto: "DNA section image", logoMark: "Small logo (menu)", logoFull: "Large logo (opening and footer)" },

@@ -7,6 +7,7 @@ import { useAdminLang, useAT } from "../../lib/adminI18n";
 import { LABELS_EN } from "../../lib/adminLabels";
 import { VideoField } from "./VideoField";
 import { useDraft, isPlaceholder } from "../../lib/adminDraft";
+import { filmItems, commercialItems } from "../../lib/content";
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -31,6 +32,7 @@ export const LABELS = {
   lead: "Accroche", servicesLabel: "Titre « Ce que nous créons »", services: "Prestations", worksLabel: "Titre de la sélection", watch: "Bouton vidéo", cta: "Appel à l'action (vers le contact)",
   featured: "Collaboration à la une", creditsLabel: "Intitulé des crédits", credits: "Crédits", capsules: "Capsules",
   cover: "Vidéo d'ouverture (plein écran)", works: "Projets", category: "Catégorie",
+  comingSoon: "Message « Bientôt » (affiché tant qu'aucun film n'est en ligne ; disparaît tout seul dès le premier film)",
   trailer: "Bande-annonce (lien YouTube, Vimeo ou .mp4 — lue dans la fiche du film)",
   partners: "Partenaires", url: "Site web (optionnel)", partnersLabel: "Titre des partenaires", logo: "Logo (PNG transparent, idéalement blanc ; sans logo, le nom s'affiche)",
   discover: "Bandeaux « À découvrir » (accueil)",
@@ -105,6 +107,7 @@ const TagsField = ({ value, onChange, path }) => {
   );
 };
 
+const EMPTY_MODELS = { films: filmItems, commercials: commercialItems };
 const blank = (v) => {
   if (typeof v === "string") return "";
   if (Array.isArray(v)) return [];
@@ -264,7 +267,9 @@ export const FieldEditor = ({ k, value, onChange, path, depth = 0, defaultOpen =
 };
 
 const ArrayEditor = ({ k, value, onChange, path, depth }) => {
-  const template = value.length ? blank(value[value.length - 1]) : "";
+  // An emptied list still adds a full card (title, poster…), modelled on the built-in example.
+  const model = value.length ? value[value.length - 1] : EMPTY_MODELS[k]?.[0];
+  const template = model !== undefined ? blank(model) : "";
   const set = (i, nv) => onChange(value.map((x, j) => (j === i ? nv : x)));
   const [armed, setArmed] = useState(null);
   const [dragFrom, setDragFrom] = useState(null);

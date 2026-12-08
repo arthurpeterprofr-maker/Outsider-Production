@@ -33,6 +33,7 @@ export const LABELS = {
   featured: "Collaboration à la une", creditsLabel: "Intitulé des crédits", credits: "Crédits", capsules: "Capsules",
   cover: "Vidéo d'ouverture (plein écran)", works: "Projets", category: "Catégorie",
   comingSoon: "Message « Bientôt » (affiché tant qu'aucun film n'est en ligne ; disparaît tout seul dès le premier film)",
+  adVideo: "Vidéo de la publicité (choisir un fichier sur l'ordinateur, ou coller un lien YouTube, Vimeo ou .mp4)",
   trailer: "Bande-annonce (lien YouTube, Vimeo ou .mp4 — lue dans la fiche du film)",
   partners: "Partenaires", url: "Site web (optionnel)", partnersLabel: "Titre des partenaires", logo: "Logo (PNG transparent, idéalement blanc ; sans logo, le nom s'affiche)",
   discover: "Bandeaux « À découvrir » (accueil)",
@@ -56,6 +57,10 @@ const isBiPair = (v) => v && typeof v === "object" && !Array.isArray(v) && typeo
 
 const IMAGE_KEYS = ["img", "image", "poster", "hero", "about", "manifesto", "logoMark", "logoFull", "logo"];
 const VIDEO_KEYS = ["video", "trailer"];
+// Video fields found by their place rather than their name: an artist's film link and a commercial's video
+// (stored under « netflix » for history; it plays on the site, so it gets the same upload button as a trailer).
+const VIDEO_PATHS = [/^artists\.\d+\.videos\.\d+\.link$/, /^commercials\.\d+\.netflix$/];
+const isAdVideo = (path) => /^commercials\.\d+\.netflix$/.test(path);
 // Technical fields filled automatically: hidden from the client.
 const HIDDEN_KEYS = ["id", "route", "slug", "key"];
 // Lists whose items must stay as they are (the site menu is tied to the pages).
@@ -224,10 +229,10 @@ export const FieldEditor = ({ k, value, onChange, path, depth = 0, defaultOpen =
     const long = LONG_KEYS.includes(key) || value.length > 90 || LONG_KEYS.some((l) => path.includes(`${l}.`));
     return (
       <label className="block">
-        <Label value={value}>{label || labelOf(k, lang)}</Label>
+        <Label value={value}>{label || (isAdVideo(path) ? labelOf("adVideo", lang) : labelOf(k, lang))}</Label>
         <div className="mt-2">
           {IMAGE_KEYS.includes(key) || /\.photos\.\d+$/.test(path) ? <ImageField value={value} onChange={onChange} path={path} />
-            : VIDEO_KEYS.includes(key) || /^artists\.\d+\.videos\.\d+\.link$/.test(path) ? <VideoField value={value} onChange={onChange} path={path} />
+            : VIDEO_KEYS.includes(key) || VIDEO_PATHS.some((re) => re.test(path)) ? <VideoField value={value} onChange={onChange} path={path} />
             : long ? <textarea rows={3} className="op-admin-input" value={value} onChange={(e) => onChange(e.target.value)} data-testid={`cms-${path}`} />
             : <input className="op-admin-input" value={value} onChange={(e) => onChange(e.target.value)} data-testid={`cms-${path}`} />}
         </div>

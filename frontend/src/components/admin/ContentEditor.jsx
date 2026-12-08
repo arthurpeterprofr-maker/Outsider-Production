@@ -7,7 +7,7 @@ import { defaultContent } from "../../lib/content";
 import { Versions } from "./Versions";
 import { PREVIEW_KEY } from "../../lib/preview";
 import { FieldEditor } from "./FieldEditor";
-import { HomeOrderEditor } from "./HomeOrderEditor";
+import { HomeOrderEditor, SectionSwitch, BLOCK_SECTION, toggleSection } from "./HomeOrderEditor";
 import { useAdminLang, useAT } from "../../lib/adminI18n";
 import { BilingualSection } from "./BilingualEditor";
 import { labelOf } from "./FieldEditor";
@@ -39,11 +39,11 @@ const PAGES = [
   { key: "brand", route: "/", blocks: [{ t: "media", media: ["logoMark", "logoFull"], name: "logos" }, { t: "text", k: "nav" }] },
 ];
 
-const Block = ({ title, hint, open, children, testid }) => (
+const Block = ({ title, hint, open, children, testid, badge }) => (
   <details className="group/block border border-white/15 bg-white/[0.02]" open={open} data-testid={testid}>
     <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4">
       <span>
-        <span className="block font-display text-2xl text-white">{title}</span>
+        <span className="flex flex-wrap items-center gap-3 font-display text-2xl text-white">{title}{badge}</span>
         {hint && <span className="mt-1 block font-body text-sm text-zinc-400">{hint}</span>}
       </span>
       <ChevronDown className="h-5 w-5 shrink-0 text-zinc-400 transition-transform group-open/block:rotate-180" />
@@ -90,8 +90,17 @@ export const ContentEditor = () => {
   const renderBlock = (b, i) => {
     const title = blockTitle(b);
     const hint = a.blockHints[b.name || b.k];
+    const sectionId = tab === "home" && b.t === "text" ? BLOCK_SECTION[b.k] : null;
+    const shown = !sectionId || (draft.homeSections || []).find((s) => s.id === sectionId)?.show !== false;
+    const badge = shown ? null : <span className="rounded-full border border-amber-300/40 px-3 py-0.5 font-body text-xs text-amber-300" data-testid={`cms-hidden-badge-${sectionId}`}>{a.sectionHiddenBadge}</span>;
     return (
-      <Block key={`${tab}-${i}`} title={title} hint={hint} open={i === 0} testid={`cms-block-${b.t}-${b.k || b.name || "order"}`}>
+      <Block key={`${tab}-${i}`} title={title} hint={hint} open={i === 0} badge={badge} testid={`cms-block-${b.t}-${b.k || b.name || "order"}`}>
+        {sectionId && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-5">
+            <p className="font-body text-sm text-zinc-400">{shown ? a.sectionShownHelp : a.sectionHiddenHelp}</p>
+            <SectionSwitch shown={shown} onToggle={() => setDraft((d) => ({ ...d, homeSections: toggleSection(d.homeSections, sectionId) }))} testid={`cms-section-switch-${sectionId}`} />
+          </div>
+        )}
         {b.t === "order" && <HomeOrderEditor value={draft.homeSections} onChange={setKey("homeSections")} />}
         {(b.t === "media" || b.media) && (b.media || []).map((m) => (
           <FieldEditor key={m} k={m} value={draft.media?.[m] ?? ""} path={`media.${m}`} depth={1} label={a.mediaNames[m]} onChange={setMedia(m)} />

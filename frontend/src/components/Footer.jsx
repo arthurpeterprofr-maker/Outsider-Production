@@ -3,11 +3,13 @@ import { useLang } from "../lib/i18n";
 import { useGoTo } from "../lib/nav";
 import { LogoFull } from "./Logo";
 import { PRIMARY } from "./Nav";
+import { useVisibleLinks } from "../lib/sections";
 
 export const Footer = () => {
   const { t, site } = useLang();
   const scrollToId = useGoTo();
   const contactInfo = site.contact;
+  const visible = useVisibleLinks();
   return (
     <footer className="relative overflow-hidden bg-[#050505] pt-20" data-testid="site-footer">
       <div className="mx-auto grid max-w-[1500px] grid-cols-1 gap-12 px-5 sm:px-10 md:grid-cols-12">
@@ -18,7 +20,7 @@ export const Footer = () => {
         <div className="md:col-span-3">
           <p className="op-label !text-[10px] !text-zinc-400">{t.footer.explore}</p>
           <ul className="mt-5 space-y-3">
-            {[...t.footer.links, ...t.nav.filter((n) => !PRIMARY.includes(n.id) && !t.footer.links.some((l) => l.id === n.id))].map((n) => (
+            {visible([...t.footer.links, ...t.nav.filter((n) => !PRIMARY.includes(n.id) && !t.footer.links.some((l) => l.id === n.id))]).map((n) => (
               <li key={n.id}>
                 <button onClick={() => scrollToId(n.id)} className="op-underline font-body text-sm text-zinc-200" data-testid={`footer-link-${n.id}`}>{n.label}</button>
               </li>

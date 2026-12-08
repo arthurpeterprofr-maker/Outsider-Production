@@ -6,6 +6,7 @@ import { useGoTo } from "../lib/nav";
 import { useLocation } from "react-router-dom";
 import { Logo } from "./Logo";
 import { getIntroDelay } from "../lib/intro";
+import { useVisibleLinks } from "../lib/sections";
 
 const LANG_NAMES = { fr: "Français", en: "English", ar: "العربية" };
 const MORE = { fr: "Plus", en: "More", ar: "المزيد" };
@@ -70,6 +71,8 @@ const MoreMenu = ({ items, onGo }) => {
 
 export const Nav = () => {
   const { t } = useLang();
+  const visible = useVisibleLinks();
+  const nav = visible(t.nav);
   const goTo = useGoTo();
   const { pathname } = useLocation();
   const [delay] = useState(() => (pathname === "/" ? getIntroDelay() : 0));
@@ -101,13 +104,13 @@ export const Nav = () => {
         <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 sm:px-10">
           <Logo onClick={() => go("home")} />
           <nav className="hidden items-center gap-8 lg:flex xl:gap-10">
-            {t.nav.filter((n) => PRIMARY.includes(n.id) && n.id !== "contact").map((n) => (
+            {nav.filter((n) => PRIMARY.includes(n.id) && n.id !== "contact").map((n) => (
               <button key={n.id} onClick={() => go(n.id)} data-testid={`nav-link-${n.id}`} className="op-navlink">
                 {n.label}
               </button>
             ))}
-            <MoreMenu items={t.nav.filter((n) => !PRIMARY.includes(n.id))} onGo={go} />
-            {t.nav.filter((n) => n.id === "contact").map((n) => (
+            <MoreMenu items={nav.filter((n) => !PRIMARY.includes(n.id))} onGo={go} />
+            {nav.filter((n) => n.id === "contact").map((n) => (
               <button key={n.id} onClick={() => go(n.id)} data-testid={`nav-link-${n.id}`} className="op-navlink">
                 {n.label}
               </button>
@@ -140,7 +143,7 @@ export const Nav = () => {
               </button>
             </div>
             <div className="mt-16 flex flex-1 flex-col gap-4">
-              {t.nav.map((n, i) => (
+              {nav.map((n, i) => (
                 <motion.button
                   key={n.id}
                   initial={{ opacity: 0, y: 30 }}

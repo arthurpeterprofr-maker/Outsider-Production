@@ -9,16 +9,27 @@ import { Nav } from "../components/Nav";
 import { Footer } from "../components/Footer";
 import { MaskLines, Reveal, EASE } from "../components/motion";
 
+// A video added without a thumbnail still shows a picture: YouTube's own, or the first frame of an uploaded file.
+const ytThumb = (url) => {
+  const m = (url || "").match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
+  return m ? `https://img.youtube.com/vi/${m[1]}/hqdefault.jpg` : "";
+};
+
+// Older saves may hold a bare link instead of { title, image, link }.
+const asVideo = (v) => (typeof v === "string" ? { title: "", image: "", link: v } : v);
+
 const FilmBlock = ({ film, a, name, big = false, n = 0 }) => {
   const [playing, setPlaying] = useState(false);
   const media = toPlayable(film?.link ? asset(film.link) : "");
+  const thumb = film?.image ? asset(film.image) : ytThumb(film?.link);
   const external = film?.link && !media;
   const Tag = external ? "a" : media ? "button" : "div";
   const props = external ? { href: film.link, target: "_blank", rel: "noreferrer" } : media ? { type: "button", onClick: () => setPlaying(true) } : {};
   return (
     <>
     <Tag {...props} className={`group relative block aspect-video w-full overflow-hidden bg-zinc-900 text-start ${big ? "sm:aspect-[21/9]" : ""}`} data-testid={`artist-film-${n}`}>
-      {film?.image && <img src={asset(film.image)} alt={film.title || name} className="h-full w-full object-cover transition-transform duration-[1.6s] group-hover:scale-105" />}
+      {thumb ? <img src={thumb} alt={film.title || name} className="h-full w-full object-cover transition-transform duration-[1.6s] group-hover:scale-105" />
+        : media?.kind === "video" && <video src={`${media.src}#t=0.5`} muted playsInline preload="metadata" aria-hidden="true" className="pointer-events-none h-full w-full object-cover transition-transform duration-[1.6s] group-hover:scale-105" />}
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-black/10" />
       {film?.link && (
         <span className="absolute inset-0 flex items-center justify-center gap-4 font-mono text-[11px] uppercase tracking-[0.3em] text-white">
@@ -69,7 +80,7 @@ export default function ArtistDetail() {
   const ar = list[idx];
   const [tab, setTab] = useState("film");
   const photos = Array.isArray(ar?.photos) ? ar.photos.filter(Boolean) : [];
-  const videos = Array.isArray(ar?.videos) ? ar.videos.filter((v) => v?.image || v?.link) : [];
+  const videos = Array.isArray(ar?.videos) ? ar.videos.map(asVideo).filter((v) => v?.image || v?.link) : [];
   const tabs = [
     ar?.showFilms !== false && videos.length > 0 && "film",
     ar?.showPhotos !== false && photos.length > 0 && "photo",

@@ -25,10 +25,11 @@ export const LABELS_EN = {
   trailer: "Trailer (YouTube, Vimeo or .mp4 link — played in the film sheet)",
   partners: "Partners", url: "Website (optional)", partnersLabel: "Partners title", logo: "Logo (transparent PNG, ideally white; without logo the name is shown)",
   discover: "« Discover » banners (home)",
-  showFilms: "Show the Film tab", showPhotos: "Show the Photo tab", videos: "Films (videos)",
+  showFilms: "Show the Film tab", showPhotos: "Show the Photo tab", videos: "Videos (films, clips, ads…)",
   presentation: "Presentation video (under the intro text)", presentationLabel: "Presentation video title",
   video: "Video (YouTube, Vimeo or .mp4 link — silent loop preview, full screen on click)", photos: "Photos", film: "Film",
-  link: "Video link (YouTube, Vimeo or .mp4 file — played on the site; Netflix opens in a new tab)", key: "Key", route: "Page (do not change)",
+  link: "Video (choose a file on the computer, or paste a YouTube, Vimeo or .mp4 link; a Netflix link opens in a new tab)",
+  videoThumb: "Thumbnail (optional: without one, the video's own picture is used)", key: "Key", route: "Page (do not change)",
   all: "« All » filter", viewAll: "« See all » button", search: "Search placeholder", noResult: "No result message",
   sortDefault: "Sort: selection", sortNew: "Sort: newest", sortOld: "Sort: oldest", close: "Close", soon: "Coming soon", more: "More", moreCta: "More button",
 };

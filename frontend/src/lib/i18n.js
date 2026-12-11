@@ -68,13 +68,15 @@ const withNewPages = (site) => {
   });
   // Films saved before the trailer field existed: add it so the admin shows it.
   if (Array.isArray(site.films)) site.films = site.films.map((f) => (f && typeof f === "object" && !("trailer" in f) ? { ...f, trailer: "" } : f));
-  // Artists saved with a single "film": move it into the "videos" list and add the show/hide switches.
+  // Artists saved with a single "film": move it into the "videos" list; add the commercials list and the show/hide switches.
   if (Array.isArray(site.artists)) {
     site.artists = site.artists.map((ar) => {
       if (!ar || typeof ar !== "object") return ar;
-      const { film, ...rest } = ar;
-      const videos = Array.isArray(ar.videos) ? ar.videos : film ? [{ title: "", image: film.image || "", link: film.link || "" }] : [];
-      return { ...rest, showFilms: ar.showFilms !== false, videos, showPhotos: ar.showPhotos !== false, photos: Array.isArray(ar.photos) ? ar.photos : [] };
+      // Keys taken out and put back in tab order (Film, Pub, Photo) so the admin lists them in that order.
+      const { film, showFilms, videos: vids, showAds, ads, showPhotos, photos, ...rest } = ar;
+      const videos = Array.isArray(vids) ? vids : film ? [{ title: "", image: film.image || "", link: film.link || "" }] : [];
+      return { ...rest, showFilms: showFilms !== false, videos, showAds: showAds !== false, ads: Array.isArray(ads) ? ads : [],
+        showPhotos: showPhotos !== false, photos: Array.isArray(photos) ? photos : [] };
     });
   }
   // Old contact address on the domain without hyphen (outsidersproduction.ma), which has no mailbox: use the default one.

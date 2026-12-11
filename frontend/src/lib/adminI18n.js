@@ -59,6 +59,9 @@ const STR = {
     unsavedChanges: "Modifications non enregistrées", discard: "Annuler les modifications", confirmDiscard: "Annuler toutes les modifications non enregistrées ?",
     historyBtn: "Versions précédentes", confirmLeave: "Vos modifications ne sont pas enregistrées et seront perdues. Quitter quand même ?",
     arEmpty: "Vide : le texte français s'affiche", arStale: "Le français a changé : traduction à revoir",
+    bold: "Gras", italic: "Italique", boldHint: "Sélectionnez des mots puis cliquez",
+    richHint: "Mise en forme : sélectionnez des mots puis cliquez sur « Gras » ou « Italique ». Une ligne vide entre deux blocs de texte crée un nouveau paragraphe ; le premier paragraphe s'affiche un peu plus grand, comme une introduction.",
+    pickAd: "Reprendre une pub déjà sur le site…",
   },
   en: {
     error: "Error", password: "Password", signIn: "Sign in", forgot: "Forgot password?",
@@ -110,6 +113,9 @@ const STR = {
     unsavedChanges: "Unsaved changes", discard: "Discard changes", confirmDiscard: "Discard all unsaved changes?",
     historyBtn: "Previous versions", confirmLeave: "Your changes are not saved and will be lost. Leave anyway?",
     arEmpty: "Empty: the French text is shown", arStale: "French changed: translation to update",
+    bold: "Bold", italic: "Italic", boldHint: "Select words, then click",
+    richHint: "Formatting: select words, then click « Bold » or « Italic ». An empty line between two blocks of text starts a new paragraph; the first paragraph is shown slightly larger, as an introduction.",
+    pickAd: "Reuse a commercial already on the site…",
   },
 };
 

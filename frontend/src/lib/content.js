@@ -72,7 +72,7 @@ export const content = {
     },
     artists: {
       label: "Artistes résidents", intro: "Réalisateurs et photographes qui façonnent avec nous des images singulières.",
-      all: "Tous", previous: "Précédent", next: "Suivant", film: "Film", photo: "Photo", back: "Tous les artistes", watch: "Regarder le film", none: "Aucun artiste dans cette catégorie.",
+      all: "Tous", previous: "Précédent", next: "Suivant", film: "Film", ad: "Pub", photo: "Photo", back: "Tous les artistes", watch: "Regarder le film", none: "Aucun artiste dans cette catégorie.",
     },
     aiStudio: {
       label: "Outsiders AI Studio",
@@ -243,7 +243,7 @@ export const content = {
     },
     artists: {
       label: "Resident Artists", intro: "Directors and photographers crafting singular images with us.",
-      all: "All", previous: "Previous", next: "Next", film: "Film", photo: "Photo", back: "All artists", watch: "Watch the film", none: "No artist in this category.",
+      all: "All", previous: "Previous", next: "Next", film: "Film", ad: "Ads", photo: "Photo", back: "All artists", watch: "Watch the film", none: "No artist in this category.",
     },
     aiStudio: {
       label: "Outsiders AI Studio",
@@ -414,7 +414,7 @@ export const content = {
     },
     artists: {
       label: "الفنانون المقيمون", intro: "مخرجون ومصوّرون يصنعون معنا صورًا فريدة.",
-      all: "الكل", previous: "السابق", next: "التالي", film: "فيلم", photo: "صور", back: "كل الفنانين", watch: "شاهِد الفيلم", none: "لا يوجد فنان في هذه الفئة.",
+      all: "الكل", previous: "السابق", next: "التالي", film: "فيلم", ad: "إعلانات", photo: "صور", back: "كل الفنانين", watch: "شاهِد الفيلم", none: "لا يوجد فنان في هذه الفئة.",
     },
     aiStudio: {
       label: "Outsiders AI Studio",
@@ -591,6 +591,8 @@ const artist = (n, tags, film, photos) => ({
   bio: { fr: `[Biographie de l'artiste ${n} à compléter : parcours, style, publications et collaborations marquantes.]`, en: `[Artist ${n} biography to come: background, style, publications and key collaborations.]`, ar: `[سيرة الفنان ${n} تُضاف لاحقًا: المسار والأسلوب والمنشورات وأبرز التعاونات.]` },
   showFilms: true,
   videos: [{ title: "", image: film, link: "" }],
+  showAds: true,
+  ads: [],
   showPhotos: true,
   photos,
 });

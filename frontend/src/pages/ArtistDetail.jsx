@@ -8,6 +8,7 @@ import { SmoothScroll } from "../lib/smooth";
 import { Nav } from "../components/Nav";
 import { Footer } from "../components/Footer";
 import { MaskLines, Reveal, EASE } from "../components/motion";
+import { RichText } from "../components/RichText";
 
 // A video added without a thumbnail still shows a picture: YouTube's own, or the first frame of an uploaded file.
 const ytThumb = (url) => {
@@ -18,7 +19,7 @@ const ytThumb = (url) => {
 // Older saves may hold a bare link instead of { title, image, link }.
 const asVideo = (v) => (typeof v === "string" ? { title: "", image: "", link: v } : v);
 
-const FilmBlock = ({ film, a, name, big = false, n = 0 }) => {
+const FilmBlock = ({ film, a, name, big = false, n = 0, kind = "film" }) => {
   const [playing, setPlaying] = useState(false);
   const media = toPlayable(film?.link ? asset(film.link) : "");
   const thumb = film?.image ? asset(film.image) : ytThumb(film?.link);
@@ -27,7 +28,7 @@ const FilmBlock = ({ film, a, name, big = false, n = 0 }) => {
   const props = external ? { href: film.link, target: "_blank", rel: "noreferrer" } : media ? { type: "button", onClick: () => setPlaying(true) } : {};
   return (
     <>
-    <Tag {...props} className={`group relative block aspect-video w-full overflow-hidden bg-zinc-900 text-start ${big ? "sm:aspect-[21/9]" : ""}`} data-testid={`artist-film-${n}`}>
+    <Tag {...props} className={`group relative block aspect-video w-full overflow-hidden bg-zinc-900 text-start ${big ? "sm:aspect-[21/9]" : ""}`} data-testid={`artist-${kind}-${n}`}>
       {thumb ? <img src={thumb} alt={film.title || name} className="h-full w-full object-cover transition-transform duration-[1.6s] group-hover:scale-105" />
         : media?.kind === "video" && <video src={`${media.src}#t=0.5`} muted playsInline preload="metadata" aria-hidden="true" className="pointer-events-none h-full w-full object-cover transition-transform duration-[1.6s] group-hover:scale-105" />}
       <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-black/10" />
@@ -37,7 +38,12 @@ const FilmBlock = ({ film, a, name, big = false, n = 0 }) => {
           {big && a.watch}
         </span>
       )}
-      {film?.title && <span className="absolute bottom-0 start-0 p-5 font-display text-2xl text-white sm:p-8 sm:text-3xl">{film.title}</span>}
+      {(film?.title || film?.client) && (
+        <span className="absolute bottom-0 start-0 p-5 sm:p-8">
+          {film.client && <span className="mb-1 block font-mono text-[10px] uppercase tracking-[0.3em] text-white/80">{film.client}</span>}
+          {film.title && <span className={`block font-display text-white ${big ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"}`}>{film.title}</span>}
+        </span>
+      )}
     </Tag>
     <AnimatePresence>
       {playing && media && <VideoPlayer media={media} title={film.title || name} onClose={() => setPlaying(false)} />}
@@ -57,6 +63,15 @@ const FilmList = ({ videos, a, name }) => (
         ))}
       </div>
     )}
+  </div>
+);
+
+// Commercials: all the same size, three per row on wide screens.
+const AdGrid = ({ ads, a, name }) => (
+  <div className="grid grid-cols-1 gap-4 px-4 sm:grid-cols-2 lg:grid-cols-3" data-testid="artist-ads">
+    {ads.map((v, i) => (
+      <Reveal key={`${v.link}-${i}`} delay={(i % 3) * 0.08}><FilmBlock film={v} a={a} name={name} n={i} kind="ad" /></Reveal>
+    ))}
   </div>
 );
 
@@ -81,8 +96,10 @@ export default function ArtistDetail() {
   const [tab, setTab] = useState("film");
   const photos = Array.isArray(ar?.photos) ? ar.photos.filter(Boolean) : [];
   const videos = Array.isArray(ar?.videos) ? ar.videos.map(asVideo).filter((v) => v?.image || v?.link) : [];
+  const ads = Array.isArray(ar?.ads) ? ar.ads.map(asVideo).filter((v) => v?.image || v?.link) : [];
   const tabs = [
     ar?.showFilms !== false && videos.length > 0 && "film",
+    ar?.showAds !== false && ads.length > 0 && "ad",
     ar?.showPhotos !== false && photos.length > 0 && "photo",
   ].filter(Boolean);
   const current = tabs.includes(tab) ? tab : tabs[0];
@@ -106,8 +123,8 @@ export default function ArtistDetail() {
       <Nav />
       <section className="mx-auto max-w-[1500px] px-5 pb-16 pt-36 sm:px-10 sm:pt-44">
         <Link to="/artistes" className="op-underline font-mono text-[11px] uppercase tracking-[0.25em] text-zinc-400" data-testid="artist-back-link">← {a.back}</Link>
-        <div className="mt-10 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
-          <Link to={`/artistes/${prev.slug}`} className="group hidden items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-zinc-400 hover:text-white xl:col-span-1 xl:flex" data-testid="artist-prev-link">
+        <div className="mt-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+          <Link to={`/artistes/${prev.slug}`} className="group hidden items-center gap-2 self-center font-mono text-[11px] uppercase tracking-[0.25em] text-zinc-400 hover:text-white xl:col-span-1 xl:flex" data-testid="artist-prev-link">
             <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />{a.previous}
           </Link>
           <div className="lg:col-span-6 xl:col-span-5">
@@ -120,9 +137,10 @@ export default function ArtistDetail() {
             </div>
           </div>
           <Reveal delay={0.2} className="lg:col-span-6 xl:col-span-5">
-            <p className="font-body text-sm leading-[1.9] text-zinc-300 sm:text-base" data-testid="artist-bio">{pick(ar.bio, lang)}</p>
+            <RichText text={pick(ar.bio, lang)} data-testid="artist-bio" className="max-w-[62ch] space-y-5 font-body"
+              leadClassName="text-base leading-[1.75] text-zinc-200 sm:text-lg" bodyClassName="text-sm leading-[1.9] text-zinc-300 sm:text-base" />
           </Reveal>
-          <Link to={`/artistes/${next.slug}`} className="group hidden items-center justify-end gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-zinc-400 hover:text-white xl:col-span-1 xl:flex" data-testid="artist-next-link">
+          <Link to={`/artistes/${next.slug}`} className="group hidden items-center justify-end gap-2 self-center font-mono text-[11px] uppercase tracking-[0.25em] text-zinc-400 hover:text-white xl:col-span-1 xl:flex" data-testid="artist-next-link">
             {a.next}<ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
           </Link>
         </div>
@@ -131,11 +149,11 @@ export default function ArtistDetail() {
           <Link to={`/artistes/${next.slug}`} className="font-mono text-[11px] uppercase tracking-[0.25em] text-zinc-300" data-testid="artist-next-link-mobile">{a.next} →</Link>
         </div>
         {tabs.length > 0 && (
-        <div className="mt-16 flex justify-center gap-16" data-testid="artist-tabs">
+        <div className="mt-16 flex justify-center gap-10 sm:gap-16" data-testid="artist-tabs">
           {tabs.map((k) => (
             <button key={k} onClick={() => setTab(k)} data-testid={`artist-tab-${k}`}
               className={`relative pb-2 font-mono text-[11px] uppercase tracking-[0.3em] transition-colors ${current === k ? "text-white" : "text-zinc-500 hover:text-zinc-200"}`}>
-              {k === "film" ? a.film : a.photo}{current === k && <motion.span layoutId="artist-tab-line" className="absolute inset-x-0 bottom-0 h-px bg-white" />}
+              {k === "film" ? a.film : k === "ad" ? a.ad || "Pub" : a.photo}{current === k && <motion.span layoutId="artist-tab-line" className="absolute inset-x-0 bottom-0 h-px bg-white" />}
             </button>
           ))}
         </div>
@@ -143,6 +161,7 @@ export default function ArtistDetail() {
       </section>
       <section className="pb-24">
         {current === "film" && <FilmList videos={videos} a={a} name={ar.name} />}
+        {current === "ad" && <AdGrid ads={ads} a={a} name={ar.name} />}
         {current === "photo" && <PhotoGrid photos={photos} name={ar.name} />}
       </section>
       <Footer />

@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import axios from "axios";
 import { toast } from "sonner";
-import { ChevronDown, ChevronUp, GripVertical, ImageUp, Plus, Trash2 } from "lucide-react";
+import { Bold, ChevronDown, ChevronUp, GripVertical, ImageUp, Italic, Plus, Trash2 } from "lucide-react";
 import { asset } from "../../lib/i18n";
 import { useAdminLang, useAT } from "../../lib/adminI18n";
 import { LABELS_EN } from "../../lib/adminLabels";
@@ -11,6 +11,8 @@ import { filmItems, commercialItems } from "../../lib/content";
 
 // Shape of one artist video: the template used when the list is empty (new artist, or every video deleted).
 const ARTIST_VIDEO = { title: "", image: "", link: "" };
+// Same for one commercial of an artist (« Pub » tab).
+const ARTIST_AD = { title: "", client: "", image: "", link: "" };
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -40,7 +42,8 @@ export const LABELS = {
   trailer: "Bande-annonce (lien YouTube, Vimeo ou .mp4 — lue dans la fiche du film)",
   partners: "Partenaires", url: "Site web (optionnel)", partnersLabel: "Titre des partenaires", logo: "Logo (PNG transparent, idéalement blanc ; sans logo, le nom s'affiche)",
   discover: "Bandeaux « À découvrir » (accueil)",
-  showFilms: "Afficher l'onglet Film", showPhotos: "Afficher l'onglet Photo", videos: "Vidéos (films, clips, pubs…)",
+  showFilms: "Afficher l'onglet Film", showPhotos: "Afficher l'onglet Photo", videos: "Vidéos de l'onglet Film (films, clips…)",
+  showAds: "Afficher l'onglet Pub", ads: "Publicités de l'artiste (onglet Pub)", ad: "Onglet Pub",
   presentation: "Vidéo de présentation (sous le texte d'intro)", presentationLabel: "Titre de la vidéo de présentation",
   video: "Vidéo (lien YouTube, Vimeo ou .mp4 — aperçu muet en boucle, plein écran au clic)", photos: "Photos", film: "Film", link: "Vidéo (choisir un fichier sur l'ordinateur, ou coller un lien YouTube, Vimeo ou .mp4 ; un lien Netflix s'ouvre dans un nouvel onglet)",
   videoThumb: "Vignette (facultative : sans vignette, l'image de la vidéo est utilisée)", key: "Clé", route: "Page (ne pas modifier)",
@@ -48,10 +51,10 @@ export const LABELS = {
 // Wording of the « add » button of each list.
 const ADD_LABELS = {
   fr: { films: "Ajouter un film", commercials: "Ajouter une publicité", artists: "Ajouter un artiste", people: "Ajouter une personne", laurels: "Ajouter un laurier",
-    works: "Ajouter un projet", capsules: "Ajouter une capsule", partners: "Ajouter un partenaire", photos: "Ajouter une photo", videos: "Ajouter une vidéo",
+    works: "Ajouter un projet", capsules: "Ajouter une capsule", partners: "Ajouter un partenaire", photos: "Ajouter une photo", videos: "Ajouter une vidéo", ads: "Ajouter une publicité",
     festivals: "Ajouter une sélection", quotes: "Ajouter une citation", items: "Ajouter une ligne", columns: "Ajouter une colonne" },
   en: { films: "Add a film", commercials: "Add a commercial", artists: "Add an artist", people: "Add a person", laurels: "Add a laurel",
-    works: "Add a project", capsules: "Add a capsule", partners: "Add a partner", photos: "Add a photo", videos: "Add a video",
+    works: "Add a project", capsules: "Add a capsule", partners: "Add a partner", photos: "Add a photo", videos: "Add a video", ads: "Add a commercial",
     festivals: "Add a selection", quotes: "Add a quote", items: "Add a line", columns: "Add a column" },
 };
 const thumbOf = (v) => (v && typeof v === "object" ? v.poster || v.image || v.img || v.logo || (Array.isArray(v.photos) ? v.photos[0] : "") || "" : "");
@@ -63,9 +66,11 @@ const IMAGE_KEYS = ["img", "image", "poster", "hero", "about", "manifesto", "log
 const VIDEO_KEYS = ["video", "trailer"];
 // Video fields found by their place rather than their name: an artist's film link and a commercial's video
 // (stored under « netflix » for history; it plays on the site, so it gets the same upload button as a trailer).
-const VIDEO_PATHS = [/^artists\.\d+\.videos\.\d+(\.link)?$/, /^commercials\.\d+\.netflix$/];
+const VIDEO_PATHS = [/^artists\.\d+\.(videos|ads)\.\d+(\.link)?$/, /^commercials\.\d+\.netflix$/];
 const isAdVideo = (path) => /^commercials\.\d+\.netflix$/.test(path);
-const isArtistVideoThumb = (path) => /^artists\.\d+\.videos\.\d+\.image$/.test(path);
+const isArtistVideoThumb = (path) => /^artists\.\d+\.(videos|ads)\.\d+\.image$/.test(path);
+const isArtistAds = (path) => /^artists\.\d+\.ads$/.test(path);
+const isArtistBio = (path) => /^artists\.\d+\.bio$/.test(path);
 // Technical fields filled automatically: hidden from the client.
 const HIDDEN_KEYS = ["id", "route", "slug", "key"];
 // Lists whose items must stay as they are (the site menu is tied to the pages).
@@ -117,7 +122,7 @@ const TagsField = ({ value, onChange, path }) => {
   );
 };
 
-const EMPTY_MODELS = { films: filmItems, commercials: commercialItems, videos: [ARTIST_VIDEO] };
+const EMPTY_MODELS = { films: filmItems, commercials: commercialItems, videos: [ARTIST_VIDEO], ads: [ARTIST_AD] };
 const blank = (v) => {
   if (typeof v === "string") return "";
   if (Array.isArray(v)) return [];
@@ -180,7 +185,34 @@ const ImageField = ({ value, onChange, path }) => {
 
 // French, English and Arabic versions of one text, side by side. An empty Arabic text shows the French one on the site.
 const LANG_NAMES = { fr: "Français", en: "English", ar: "العربية" };
-export const BiPair = ({ label, fr, en, ar, onFr, onEn, onAr, path, long, arStale }) => {
+// Long text with « Bold » / « Italic » buttons: they wrap the selected words in ** or *, shown as such on the site.
+const RichArea = ({ value, onChange, rtl, ...props }) => {
+  const ref = useRef(null);
+  const a = useAT();
+  const wrap = (mark) => {
+    const el = ref.current;
+    if (!el) return;
+    const v = value ?? "";
+    let { selectionStart: s, selectionEnd: e } = el;
+    // Spaces caught at the edges of the selection stay outside the marks (« **mot** », not « **mot ** »).
+    while (s < e && /\s/.test(v[s])) s += 1;
+    while (e > s && /\s/.test(v[e - 1])) e -= 1;
+    onChange(v.slice(0, s) + mark + v.slice(s, e) + mark + v.slice(e));
+    requestAnimationFrame(() => { el.focus(); el.setSelectionRange(s + mark.length, e + mark.length); });
+  };
+  const btn = "flex items-center gap-1.5 border border-white/15 px-2.5 py-1 font-body text-xs text-zinc-300 hover:border-white/40 hover:text-white";
+  return (
+    <div>
+      <div className={`mb-1.5 flex gap-2 ${rtl ? "justify-end" : ""}`}>
+        <button type="button" className={btn} onMouseDown={(ev) => ev.preventDefault()} onClick={() => wrap("**")} title={a.boldHint} data-testid={`${props["data-testid"]}-bold`}><Bold className="h-3.5 w-3.5" />{a.bold}</button>
+        <button type="button" className={btn} onMouseDown={(ev) => ev.preventDefault()} onClick={() => wrap("*")} title={a.boldHint} data-testid={`${props["data-testid"]}-italic`}><Italic className="h-3.5 w-3.5" />{a.italic}</button>
+      </div>
+      <textarea ref={ref} rows={9} value={value} onChange={(e) => onChange(e.target.value)} {...props} />
+    </div>
+  );
+};
+
+export const BiPair = ({ label, fr, en, ar, onFr, onEn, onAr, path, long, arStale, rich }) => {
   const a = useAT();
   const box = (lng, v, set) => {
     const rtl = lng === "ar";
@@ -192,7 +224,7 @@ export const BiPair = ({ label, fr, en, ar, onFr, onEn, onAr, path, long, arStal
           <span className={rtl ? "op-lang-ar text-[13px] normal-case" : ""}>{LANG_NAMES[lng]}</span>
           {rtl && arStale && <span className="op-admin-todo font-body normal-case tracking-normal" data-testid={`cms-${path}.ar-stale`}>{a.arStale}</span>}
         </span>
-        {long ? <textarea rows={3} {...props} /> : <input {...props} />}
+        {rich ? <RichArea {...props} rtl={rtl} onChange={set} /> : long ? <textarea rows={3} {...props} /> : <input {...props} />}
       </div>
     );
   };
@@ -202,6 +234,7 @@ export const BiPair = ({ label, fr, en, ar, onFr, onEn, onAr, path, long, arStal
       <div className={`mt-2 grid gap-3 md:grid-cols-2 ${onAr ? "xl:grid-cols-3" : ""}`}>
         {box("fr", fr, onFr)}{box("en", en, onEn)}{onAr && box("ar", ar, onAr)}
       </div>
+      {rich && <p className="mt-2 font-body text-xs leading-relaxed text-zinc-500" data-testid={`cms-${path}-hint`}>{a.richHint}</p>}
     </div>
   );
 };
@@ -246,7 +279,7 @@ export const FieldEditor = ({ k, value, onChange, path, depth = 0, defaultOpen =
   }
   if (isBiPair(value)) {
     const long = LONG_KEYS.includes(key) || value.fr.length > 90;
-    return <BiPair label={labelOf(k, lang)} fr={value.fr} en={value.en} ar={value.ar ?? ""} long={long} path={path}
+    return <BiPair label={labelOf(k, lang)} fr={value.fr} en={value.en} ar={value.ar ?? ""} long={long} path={path} rich={isArtistBio(path)}
       onFr={(v) => onChange({ ...value, fr: v })} onEn={(v) => onChange({ ...value, en: v })} onAr={(v) => onChange({ ...value, ar: v })} />;
   }
   if (Array.isArray(value)) return <ArrayEditor k={k} value={value} onChange={onChange} path={path} depth={depth} />;
@@ -274,6 +307,23 @@ export const FieldEditor = ({ k, value, onChange, path, depth = 0, defaultOpen =
     );
   }
   return null;
+};
+
+// For an artist's commercials: copy one that is already on the Publicités page instead of uploading it again.
+const AdPicker = ({ onPick, path }) => {
+  const draft = useDraft();
+  const lang = useAdminLang();
+  const a = useAT();
+  const ads = (Array.isArray(draft?.commercials) ? draft.commercials : []).filter((c) => c && (c.netflix || c.image));
+  if (!ads.length) return null;
+  const name = (c) => [itemName(c, lang), c.client].filter(Boolean).join(" — ");
+  return (
+    <select className="op-admin-input !w-auto max-w-full" value="" data-testid={`cms-pick-${path}`}
+      onChange={(e) => { const c = ads[Number(e.target.value)]; if (c) onPick({ title: itemName(c, "fr"), client: c.client || "", image: c.image || "", link: c.netflix || "" }); }}>
+      <option value="">{a.pickAd}</option>
+      {ads.map((c, i) => <option key={i} value={i}>{name(c) || `${i + 1}`}</option>)}
+    </select>
+  );
 };
 
 const ArrayEditor = ({ k, value, onChange, path, depth }) => {
@@ -308,9 +358,12 @@ const ArrayEditor = ({ k, value, onChange, path, depth }) => {
       <div className="mb-4 flex items-center justify-between">
         {depth > 0 ? <span className="font-display text-lg text-white">{labelOf(k, lang)}</span> : <span />}
         {!locked && (
-          <button type="button" onClick={addItem} className="op-admin-btn" data-testid={`cms-add-${path}`}>
-            <Plus className="h-3.5 w-3.5" />{addLabel}
-          </button>
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            {isArtistAds(path) && <AdPicker path={path} onPick={(ad) => { setFresh(value.length); onChange([...value, ad]); }} />}
+            <button type="button" onClick={addItem} className="op-admin-btn" data-testid={`cms-add-${path}`}>
+              <Plus className="h-3.5 w-3.5" />{addLabel}
+            </button>
+          </div>
         )}
       </div>
       <div className="space-y-4">
